@@ -1,1397 +1,566 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BlueTube</title>
-    <style>
-        :root {
-            --bg-main: #060e1f;
-            --bg-surface: #0b1833;
-            --bg-chip: #13264d;
-            --bg-chip-hover: #1c366b;
-            --primary-blue: #1a73e8;
-            --accent-cyan: #00c8ff;
-            --text-primary: #f1f6ff;
-            --text-secondary: #8ea6d1;
-            --border-color: #162c56;
-            --danger: #ff4757;
-            --header-h: 56px;
-            --sidebar-w: 72px;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
-        }
-
-        body {
-            background-color: var(--bg-main);
-            color: var(--text-primary);
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
-
-        /* Header - YouTube Compact Style */
-        header {
-            height: var(--header-h);
-            background-color: var(--bg-main);
-            border-bottom: 1px solid var(--border-color);
-            padding: 0 16px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 200;
-        }
-
-        .header-left {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-
-        .icon-btn {
-            background: none;
-            border: none;
-            color: var(--text-primary);
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: background 0.15s;
-        }
-
-        .icon-btn:hover {
-            background-color: var(--bg-chip);
-        }
-
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            text-decoration: none;
-            color: var(--text-primary);
-            font-size: 19px;
-            font-weight: 700;
-            letter-spacing: -0.5px;
-        }
-
-        .logo-badge {
-            background: linear-gradient(135deg, var(--primary-blue), var(--accent-cyan));
-            width: 28px;
-            height: 20px;
-            border-radius: 5px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .search-box {
-            display: flex;
-            align-items: center;
-            flex: 0 1 540px;
-            margin: 0 16px;
-        }
-
-        .search-box input {
-            width: 100%;
-            height: 36px;
-            background-color: #040914;
-            border: 1px solid var(--border-color);
-            border-right: none;
-            border-radius: 18px 0 0 18px;
-            padding: 0 14px;
-            color: var(--text-primary);
-            font-size: 14px;
-            outline: none;
-        }
-
-        .search-box input:focus {
-            border-color: var(--primary-blue);
-        }
-
-        .search-box button {
-            height: 36px;
-            padding: 0 18px;
-            background-color: var(--bg-chip);
-            border: 1px solid var(--border-color);
-            border-radius: 0 18px 18px 0;
-            color: var(--text-primary);
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .search-box button:hover {
-            background-color: var(--bg-chip-hover);
-        }
-
-        .header-right {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            position: relative;
-        }
-
-        .create-btn {
-            height: 34px;
-            padding: 0 14px;
-            background-color: var(--bg-chip);
-            border: 1px solid var(--border-color);
-            border-radius: 17px;
-            color: var(--text-primary);
-            font-size: 13px;
-            font-weight: 500;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            transition: background 0.15s;
-        }
-
-        .create-btn:hover {
-            background-color: var(--primary-blue);
-            border-color: var(--primary-blue);
-        }
-
-        /* Settings Dropdown */
-        .settings-menu {
-            position: absolute;
-            top: 46px;
-            right: 0;
-            width: 240px;
-            background-color: var(--bg-surface);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 8px 0;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
-            display: none;
-            z-index: 300;
-        }
-
-        .settings-menu.open {
-            display: block;
-        }
-
-        .settings-title {
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--text-secondary);
-            padding: 6px 16px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .settings-item {
-            width: 100%;
-            background: none;
-            border: none;
-            color: var(--text-primary);
-            padding: 10px 16px;
-            font-size: 13px;
-            text-align: left;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .settings-item:hover {
-            background-color: var(--bg-chip);
-        }
-
-        .settings-item.active-mode {
-            color: var(--accent-cyan);
-            font-weight: 600;
-        }
-
-        .settings-divider {
-            height: 1px;
-            background-color: var(--border-color);
-            margin: 6px 0;
-        }
-
-        /* Mini Left Sidebar (Desktop) */
-        .mini-sidebar {
-            position: fixed;
-            top: var(--header-h);
-            left: 0;
-            bottom: 0;
-            width: var(--sidebar-w);
-            background-color: var(--bg-main);
-            border-right: 1px solid var(--border-color);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding-top: 8px;
-            gap: 4px;
-            z-index: 150;
-        }
-
-        .nav-tab {
-            width: 64px;
-            padding: 12px 0;
-            border-radius: 10px;
-            background: none;
-            border: none;
-            color: var(--text-secondary);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 5px;
-            font-size: 10px;
-            cursor: pointer;
-            transition: background 0.15s, color 0.15s;
-        }
-
-        .nav-tab:hover {
-            background-color: var(--bg-chip);
-            color: var(--text-primary);
-        }
-
-        .nav-tab.active {
-            color: var(--accent-cyan);
-            background-color: rgba(0, 200, 255, 0.1);
-        }
-
-        /* Main Content Area */
-        main {
-            margin-top: var(--header-h);
-            margin-left: var(--sidebar-w);
-            padding: 16px 20px;
-            transition: all 0.2s;
-        }
-
-        /* Watch View (Compact YouTube Layout) */
-        .watch-layout {
-            display: grid;
-            grid-template-columns: 1fr 360px;
-            gap: 20px;
-            max-width: 1480px;
-            margin: 0 auto;
-        }
-
-        /* Player Container - NO TEXT INSIDE */
-        .player-box {
-            width: 100%;
-            aspect-ratio: 16 / 9;
-            background-color: #02050c;
-            border-radius: 12px;
-            overflow: hidden;
-            position: relative;
-            border: 1px solid var(--border-color);
-            cursor: pointer;
-        }
-
-        .player-box:fullscreen {
-            border-radius: 0;
-            border: none;
-        }
-
-        .player-box video {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            display: block;
-        }
-
-        /* Minimal Icon-only Center Import Trigger when Empty (Zero Text) */
-        .empty-player-trigger {
-            position: absolute;
-            inset: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: radial-gradient(circle, #0b1833 0%, #02050c 100%);
-        }
-
-        .empty-plus-circle {
-            width: 56px;
-            height: 56px;
-            border-radius: 50%;
-            background-color: var(--bg-chip);
-            border: 1px solid var(--border-color);
-            color: var(--accent-cyan);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: transform 0.15s, background 0.15s;
-        }
-
-        .empty-player-trigger:hover .empty-plus-circle {
-            transform: scale(1.08);
-            background-color: var(--primary-blue);
-            color: #fff;
-        }
-
-        /* Player Controls */
-        .controls-bar {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: linear-gradient(transparent, rgba(2, 6, 16, 0.92));
-            padding: 20px 12px 8px;
-            display: none;
-            flex-direction: column;
-            gap: 6px;
-            opacity: 0;
-            transition: opacity 0.2s;
-        }
-
-        .player-box:hover .controls-bar,
-        .player-box.paused .controls-bar {
-            opacity: 1;
-        }
-
-        .scrubber {
-            width: 100%;
-            height: 4px;
-            background: rgba(255, 255, 255, 0.22);
-            border-radius: 2px;
-            cursor: pointer;
-            position: relative;
-        }
-
-        .scrubber:hover {
-            height: 6px;
-        }
-
-        .scrubber-fill {
-            height: 100%;
-            width: 0%;
-            background: var(--accent-cyan);
-            border-radius: 2px;
-        }
-
-        .controls-bottom {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .ctrl-group {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .p-btn {
-            background: none;
-            border: none;
-            color: #fff;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 4px;
-            border-radius: 4px;
-        }
-
-        .p-btn:hover {
-            color: var(--accent-cyan);
-        }
-
-        .vol-range {
-            width: 60px;
-            accent-color: var(--accent-cyan);
-            cursor: pointer;
-        }
-
-        .time-code {
-            font-size: 12px;
-            color: #cbd8f0;
-            font-variant-numeric: tabular-nums;
-        }
-
-        /* Custom Fullscreen Icon Button (No Text) */
-        .custom-fs-btn {
-            background-color: rgba(26, 115, 232, 0.85);
-            border: 1px solid var(--accent-cyan);
-            color: #fff;
-            width: 30px;
-            height: 26px;
-            border-radius: 5px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: background 0.15s;
-        }
-
-        .custom-fs-btn:hover {
-            background-color: var(--accent-cyan);
-            color: #02050c;
-        }
-
-        /* Compact Metadata Row Below Player */
-        .meta-section {
-            margin-top: 12px;
-        }
-
-        .v-title {
-            font-size: 18px;
-            font-weight: 600;
-            line-height: 1.3;
-            margin-bottom: 10px;
-        }
-
-        .v-actions-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 12px;
-        }
-
-        .channel-info {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .ch-avatar {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--primary-blue), var(--accent-cyan));
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            font-size: 14px;
-        }
-
-        .ch-name {
-            font-size: 14px;
-            font-weight: 600;
-        }
-
-        .ch-sub {
-            font-size: 12px;
-            color: var(--text-secondary);
-        }
-
-        /* Compact YouTube Pill Buttons */
-        .action-pills {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .like-dislike-pill {
-            display: flex;
-            align-items: center;
-            background-color: var(--bg-chip);
-            border-radius: 18px;
-            height: 34px;
-            overflow: hidden;
-        }
-
-        .pill-btn {
-            background: none;
-            border: none;
-            color: var(--text-primary);
-            height: 100%;
-            padding: 0 14px;
-            font-size: 13px;
-            font-weight: 500;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            cursor: pointer;
-            transition: background 0.15s;
-        }
-
-        .pill-btn:hover {
-            background-color: var(--bg-chip-hover);
-        }
-
-        .pill-btn.liked {
-            color: var(--accent-cyan);
-            background-color: rgba(0, 200, 255, 0.16);
-        }
-
-        .pill-btn.disliked {
-            color: var(--danger);
-            background-color: rgba(255, 71, 87, 0.16);
-        }
-
-        .pill-sep {
-            width: 1px;
-            height: 18px;
-            background-color: var(--border-color);
-        }
-
-        /* Right Playlist Column (Compact) */
-        .side-list {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .side-list-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding-bottom: 6px;
-            border-bottom: 1px solid var(--border-color);
-            font-size: 13px;
-            color: var(--text-secondary);
-        }
-
-        .v-item {
-            display: flex;
-            gap: 8px;
-            padding: 6px;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: background 0.15s;
-            align-items: center;
-        }
-
-        .v-item:hover {
-            background-color: var(--bg-surface);
-        }
-
-        .v-item.active {
-            background-color: var(--bg-chip);
-        }
-
-        .v-thumb {
-            width: 120px;
-            height: 68px;
-            border-radius: 6px;
-            background-color: #030814;
-            border: 1px solid var(--border-color);
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--accent-cyan);
-            position: relative;
-        }
-
-        .v-item-info {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .v-item-title {
-            font-size: 13px;
-            font-weight: 500;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-            line-height: 1.3;
-        }
-
-        .v-item-meta {
-            font-size: 11px;
-            color: var(--text-secondary);
-            margin-top: 3px;
-        }
-
-        /* SHORTS VIEW */
-        .shorts-view {
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: calc(100vh - 96px);
-            gap: 14px;
-        }
-
-        .shorts-stage {
-            display: flex;
-            align-items: flex-end;
-            gap: 14px;
-        }
-
-        .shorts-frame {
-            width: 330px;
-            height: 586px;
-            background-color: #02050c;
-            border-radius: 14px;
-            border: 1px solid var(--border-color);
-            overflow: hidden;
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
-            cursor: pointer;
-        }
-
-        .shorts-frame video {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .shorts-actions {
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-            padding-bottom: 8px;
-        }
-
-        .short-act-btn {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 4px;
-            background: none;
-            border: none;
-            color: var(--text-primary);
-            font-size: 12px;
-            cursor: pointer;
-        }
-
-        .short-circle {
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            background-color: var(--bg-chip);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: background 0.15s, color 0.15s;
-        }
-
-        .short-act-btn:hover .short-circle {
-            background-color: var(--bg-chip-hover);
-        }
-
-        .short-act-btn.liked .short-circle {
-            background-color: var(--primary-blue);
-            color: #fff;
-        }
-
-        .short-act-btn.disliked .short-circle {
-            background-color: var(--danger);
-            color: #fff;
-        }
-
-        .shorts-nav-arrows {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        /* MOBILE VERSION SIMULATION & RESPONSIVE MODE */
-        body.mobile-mode {
-            max-width: 412px;
-            margin: 0 auto;
-            border-left: 1px solid var(--border-color);
-            border-right: 1px solid var(--border-color);
-            box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
-            position: relative;
-        }
-
-        body.mobile-mode header {
-            max-width: 412px;
-            margin: 0 auto;
-            padding: 0 10px;
-        }
-
-        body.mobile-mode .search-box {
-            display: none;
-        }
-
-        body.mobile-mode .mini-sidebar {
-            top: auto;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            width: 100%;
-            max-width: 412px;
-            margin: 0 auto;
-            height: 52px;
-            flex-direction: row;
-            justify-content: space-around;
-            border-right: none;
-            border-top: 1px solid var(--border-color);
-            padding-top: 0;
-        }
-
-        body.mobile-mode .nav-tab {
-            padding: 4px 0;
-            width: auto;
-            flex: 1;
-        }
-
-        body.mobile-mode main {
-            margin-left: 0;
-            margin-bottom: 56px;
-            padding: 10px;
-        }
-
-        body.mobile-mode .watch-layout {
-            grid-template-columns: 1fr;
-            gap: 14px;
-        }
-
-        body.mobile-mode .shorts-frame {
-            width: 280px;
-            height: 496px;
-        }
-
-        @media (max-width: 820px) {
-            .mini-sidebar {
-                top: auto;
-                bottom: 0;
-                width: 100%;
-                height: 52px;
-                flex-direction: row;
-                justify-content: space-around;
-                border-right: none;
-                border-top: 1px solid var(--border-color);
-                padding-top: 0;
-            }
-            .nav-tab {
-                padding: 4px 0;
-                flex: 1;
-            }
-            main {
-                margin-left: 0;
-                margin-bottom: 56px;
-                padding: 10px;
-            }
-            .watch-layout {
-                grid-template-columns: 1fr;
-            }
-            .search-box {
-                flex: 0 1 200px;
-            }
-        }
-
-        input[type="file"] {
-            display: none;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BlueTube</title>
+<style>
+:root{--bg:#060e1f;--sf:#0b1833;--ch:#13264d;--chh:#1c366b;--bl:#1a73e8;--cy:#00c8ff;--tx:#f1f6ff;--t2:#8ea6d1;--bd:#162c56;--dg:#ff4757;--hh:54px;--sw:70px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Roboto,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+body{background:var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden}
+body.ny{--bg:#041129;--sf:#0a1d3f;--ch:#122e61;--chh:#1b4185;--bd:#1e4587;--cy:#7ee8ff}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:180;display:none}
+body.ny #snow{display:block}
+.garland{position:fixed;top:var(--hh);left:0;right:0;height:14px;pointer-events:none;z-index:190;display:none;overflow:hidden}
+body.ny .garland{display:flex;justify-content:space-around;align-items:flex-start}
+.bulb{width:8px;height:11px;border-radius:50% 50% 45% 45%;animation:tw 1.6s infinite alternate}
+.bulb:nth-child(4n+1){background:#00e5ff;box-shadow:0 2px 10px #00e5ff;animation-delay:0s}
+.bulb:nth-child(4n+2){background:#ff4d6d;box-shadow:0 2px 10px #ff4d6d;animation-delay:.4s}
+.bulb:nth-child(4n+3){background:#ffd166;box-shadow:0 2px 10px #ffd166;animation-delay:.8s}
+.bulb:nth-child(4n+4){background:#4cc9f0;box-shadow:0 2px 10px #4cc9f0;animation-delay:1.2s}
+@keyframes tw{0%{opacity:.45;transform:translateY(0)}100%{opacity:1;transform:translateY(2px)}}
+header{height:var(--hh);background:var(--bg);border-bottom:1px solid var(--bd);padding:0 14px;display:flex;align-items:center;justify-content:space-between;position:fixed;top:0;left:0;right:0;z-index:200}
+.logo{display:flex;align-items:center;gap:6px;color:var(--tx);font-size:19px;font-weight:700;letter-spacing:-.5px;cursor:pointer;user-select:none;position:relative}
+.l-bdg{background:linear-gradient(135deg,var(--bl),var(--cy));width:28px;height:20px;border-radius:5px;display:flex;align-items:center;justify-content:center;position:relative}
+.hat{position:absolute;top:-11px;left:-6px;width:22px;height:16px;display:none;pointer-events:none}
+body.ny .hat{display:block}
+.h-r{display:flex;align-items:center;gap:8px;position:relative}
+.btn-p,.btn-b{height:34px;padding:0 13px;border-radius:17px;color:var(--tx);font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:5px;border:1px solid var(--bd)}
+.btn-p{background:var(--ch)}.btn-p:hover{background:var(--chh)}
+.btn-b{background:var(--bl);border-color:var(--cy)}.btn-b:hover{background:#155fc2}
+.i-btn{background:none;border:none;color:var(--tx);width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.i-btn:hover{background:var(--ch)}
+.menu{position:absolute;top:44px;right:0;width:225px;background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:6px 0;box-shadow:0 8px 24px rgba(0,0,0,.6);display:none;z-index:300}
+.menu.open{display:block}
+.m-t{font-size:11px;font-weight:600;color:var(--t2);padding:5px 14px;text-transform:uppercase}
+.m-i{width:100%;background:none;border:none;color:var(--tx);padding:9px 14px;font-size:13px;text-align:left;cursor:pointer;display:flex;justify-content:space-between}
+.m-i:hover{background:var(--ch)}.m-i.act{color:var(--cy);font-weight:600}
+.m-d{height:1px;background:var(--bd);margin:5px 0}
+nav{position:fixed;top:var(--hh);left:0;bottom:0;width:var(--sw);background:var(--bg);border-right:1px solid var(--bd);display:flex;flex-direction:column;align-items:center;padding-top:12px;gap:4px;z-index:150}
+.tab{width:62px;padding:11px 0;border-radius:10px;background:none;border:none;color:var(--t2);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;cursor:pointer}
+.tab:hover{background:var(--ch);color:var(--tx)}.tab.act{color:var(--cy);background:rgba(0,200,255,.1)}
+main{margin-top:var(--hh);margin-left:var(--sw);padding:18px 18px 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;max-width:1480px;margin:0 auto}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:10px;overflow:hidden;cursor:pointer;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-2px);border-color:var(--cy)}
+.c-th{aspect-ratio:16/9;background:#030814;display:flex;align-items:center;justify-content:center;color:var(--cy);position:relative}
+.c-th video{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.c-in{padding:10px}.c-tl{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.c-mt{font-size:12px;color:var(--t2);margin-top:3px}
+.empty-g{grid-column:1/-1;min-height:60vh;display:flex;align-items:center;justify-content:center}
+.watch{display:none;grid-template-columns:1fr 340px;gap:18px;max-width:1480px;margin:0 auto}
+.p-box{width:100%;aspect-ratio:16/9;background:#02050c;border-radius:12px;overflow:hidden;position:relative;border:1px solid var(--bd);cursor:pointer}
+body.ny .p-box{box-shadow:0 0 24px rgba(126,232,255,.14)}
+.p-box:fullscreen{border-radius:0;border:none}
+.p-box video,.p-box iframe{width:100%;height:100%;border:none;display:block;object-fit:contain}
+.emp-tr{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#0b1833 0%,#02050c 100%);cursor:pointer}
+.plus-c{width:54px;height:54px;border-radius:50%;background:var(--ch);border:1px solid var(--bd);color:var(--cy);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.emp-tr:hover .plus-c,.plus-c:hover{background:var(--bl);color:#fff}
+.ctrls{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(2,6,16,.92));padding:18px 12px 8px;display:none;flex-direction:column;gap:6px;opacity:0;transition:opacity .2s}
+.p-box:hover .ctrls,.p-box.paused .ctrls{opacity:1}
+.scrub{width:100%;height:4px;background:rgba(255,255,255,.22);border-radius:2px;cursor:pointer}
+.scrub:hover{height:6px}.s-fill{height:100%;width:0;background:var(--cy);border-radius:2px}
+.c-bot,.c-grp{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.p-btn{background:none;border:none;color:#fff;cursor:pointer;display:flex;align-items:center;padding:3px}
+.p-btn:hover{color:var(--cy)}.vol{width:56px;accent-color:var(--cy);cursor:pointer}
+.tm{font-size:12px;color:#cbd8f0;font-variant-numeric:tabular-nums}
+.fs-btn{background:rgba(26,115,232,.85);border:1px solid var(--cy);color:#fff;width:28px;height:24px;border-radius:5px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.fs-btn:hover{background:var(--cy);color:#02050c}
+.meta{margin-top:10px}.v-tl{font-size:17px;font-weight:600;margin-bottom:8px}
+.v-act{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.ch-i{display:flex;align-items:center;gap:9px}
+.av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--bl),var(--cy));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.pill{display:flex;align-items:center;background:var(--ch);border-radius:17px;height:34px;overflow:hidden}
+.pl-b{background:none;border:none;color:var(--tx);height:100%;padding:0 13px;font-size:13px;display:flex;align-items:center;gap:5px;cursor:pointer}
+.pl-b:hover{background:var(--chh)}.pl-b.lk{color:var(--cy);background:rgba(0,200,255,.16)}.pl-b.dl{color:var(--dg);background:rgba(255,71,87,.16)}
+.sep{width:1px;height:18px;background:var(--bd)}
+.s-list{display:flex;flex-direction:column;gap:6px}
+.v-row{display:flex;gap:8px;padding:5px;border-radius:8px;cursor:pointer;align-items:center}
+.v-row:hover{background:var(--sf)}.v-row.act{background:var(--ch)}
+.r-th{width:110px;height:62px;border-radius:6px;background:#030814;border:1px solid var(--bd);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--cy)}
+.shorts{display:none;flex-direction:column;align-items:center;justify-content:center;min-height:calc(100vh - 90px);gap:10px}
+.sh-st{display:flex;align-items:flex-end;gap:12px}
+.sh-fr{width:310px;height:550px;background:#02050c;border-radius:14px;border:1px solid var(--bd);overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sh-fr video{width:100%;height:100%;object-fit:cover}
+.sh-ac{display:flex;flex-direction:column;gap:12px}
+.sh-b{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;color:var(--tx);font-size:11px;cursor:pointer}
+.sh-c{width:42px;height:42px;border-radius:50%;background:var(--ch);display:flex;align-items:center;justify-content:center}
+.sh-b.lk .sh-c{background:var(--bl)}.sh-b.dl .sh-c{background:var(--dg)}
+.modal{position:fixed;inset:0;background:rgba(2,6,16,.8);display:none;align-items:center;justify-content:center;z-index:400;padding:16px}
+.modal.open{display:flex}
+.m-box{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:14px;width:100%;max-width:420px;display:flex;gap:8px}
+.m-box input{flex:1;height:38px;background:#040914;border:1px solid var(--bd);border-radius:9px;padding:0 12px;color:var(--tx);font-size:14px;outline:none}
+.m-box input:focus{border-color:var(--cy)}
+body.mob{max-width:412px;margin:0 auto;border-left:1px solid var(--bd);border-right:1px solid var(--bd);box-shadow:0 0 40px rgba(0,0,0,.8);position:relative}
+body.mob header,body.mob nav,body.mob .garland{max-width:412px;margin:0 auto}
+body.mob nav{top:auto;bottom:0;width:100%;height:50px;flex-direction:row;justify-content:space-around;border-right:none;border-top:1px solid var(--bd);padding:0}
+body.mob .tab{padding:4px 0;flex:1}
+body.mob main{margin-left:0;margin-bottom:54px;padding:14px 10px 10px}
+body.mob .watch,body.mob .grid{grid-template-columns:1fr}
+body.mob .sh-fr{width:270px;height:480px}
+@media(max-width:820px){
+nav{top:auto;bottom:0;width:100%;height:50px;flex-direction:row;justify-content:space-around;border-right:none;border-top:1px solid var(--bd);padding:0}
+.tab{padding:4px 0;flex:1}main{margin-left:0;margin-bottom:54px;padding:14px 10px 10px}.watch{grid-template-columns:1fr}
+}
+input[type=file]{display:none}
+</style>
 </head>
-<body>
-
-    <!-- Top Compact Bar -->
-    <header>
-        <div class="header-left">
-            <a href="#" class="logo" onclick="switchTab('home'); return false;">
-                <div class="logo-badge">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>
-                </div>
-                <span>Blue<span style="color: var(--accent-cyan);">Tube</span></span>
-            </a>
-        </div>
-
-        <div class="search-box">
-            <input type="text" id="searchInput" placeholder="Поиск">
-            <button id="searchBtn" title="Поиск">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                </svg>
-            </button>
-        </div>
-
-        <div class="header-right">
-            <button class="create-btn" onclick="triggerImport('video')">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-                </svg>
-                <span>Импорт</span>
-            </button>
-
-            <button class="icon-btn" id="settingsBtn" title="Настройки">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="3"/>
-                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-                </svg>
-            </button>
-
-            <!-- Settings Dropdown -->
-            <div class="settings-menu" id="settingsMenu">
-                <div class="settings-title">Режим отображения</div>
-                <button class="settings-item active-mode" id="pcModeBtn" onclick="setDeviceMode('pc')">
-                    <span>ПК версия</span>
-                    <span id="pcCheck">✓</span>
-                </button>
-                <button class="settings-item" id="mobileModeBtn" onclick="setDeviceMode('mobile')">
-                    <span>Мобильная версия</span>
-                    <span id="mobileCheck"></span>
-                </button>
-                <div class="settings-divider"></div>
-                <div class="settings-title">Импорт файлов</div>
-                <button class="settings-item" onclick="triggerImport('video'); closeSettings();">
-                    <span>Импортировать видео</span>
-                    <span>+</span>
-                </button>
-                <button class="settings-item" onclick="triggerImport('short'); closeSettings();">
-                    <span>Импортировать Shorts</span>
-                    <span>+</span>
-                </button>
-                <div class="settings-divider"></div>
-                <button class="settings-item" style="color: var(--danger);" onclick="clearAllMedia(); closeSettings();">
-                    <span>Очистить все видео</span>
-                </button>
-            </div>
-        </div>
-
-        <input type="file" id="videoFileInput" accept="video/*" multiple>
-        <input type="file" id="shortFileInput" accept="video/*" multiple>
-    </header>
-
-    <!-- Left Compact Sidebar -->
-    <nav class="mini-sidebar">
-        <button class="nav-tab active" id="tabHome" onclick="switchTab('home')">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
-            <span>Главная</span>
-        </button>
-        <button class="nav-tab" id="tabShorts" onclick="switchTab('shorts')">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="6" y="2" width="12" height="20" rx="3"/>
-                <polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none"/>
-            </svg>
-            <span>Shorts</span>
-        </button>
-        <button class="nav-tab" onclick="triggerImport('video')">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
-            </svg>
-            <span>Импорт</span>
-        </button>
-    </nav>
-
-    <!-- Main Container -->
-    <main>
-        <!-- HOME / WATCH VIEW -->
-        <section class="watch-layout" id="homeView">
-            <div>
-                <!-- Player Box: Strictly NO text inside -->
-                <div class="player-box paused" id="playerBox">
-                    <div class="empty-player-trigger" id="emptyTrigger" onclick="triggerImport('video')" title="Импортировать видео">
-                        <div class="empty-plus-circle">
-                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-                            </svg>
-                        </div>
-                    </div>
-
-                    <video id="mainVideo" style="display:none;"></video>
-
-                    <div class="controls-bar" id="controlsBar">
-                        <div class="scrubber" id="scrubber">
-                            <div class="scrubber-fill" id="scrubberFill"></div>
-                        </div>
-                        <div class="controls-bottom">
-                            <div class="ctrl-group">
-                                <button class="p-btn" id="playBtn">
-                                    <svg id="icoPlay" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-                                    <svg id="icoPause" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
-                                </button>
-                                <button class="p-btn" id="muteBtn">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-                                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-                                    </svg>
-                                </button>
-                                <input type="range" class="vol-range" id="volRange" min="0" max="1" step="0.05" value="1">
-                                <span class="time-code" id="timeCode">00:00 / 00:00</span>
-                            </div>
-
-                            <!-- Custom Fullscreen Button (Icon only, no text inside player) -->
-                            <button class="custom-fs-btn" id="customFsBtn" title="На весь экран">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                                    <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
-                                </svg>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Compact Title & Like/Dislike Bar -->
-                <div class="meta-section">
-                    <div class="v-title" id="videoTitle">BlueTube</div>
-                    <div class="v-actions-row">
-                        <div class="channel-info">
-                            <div class="ch-avatar">BT</div>
-                            <div>
-                                <div class="ch-name">BlueTube</div>
-                                <div class="ch-sub" id="videoMeta">0 видео</div>
-                            </div>
-                        </div>
-
-                        <div class="action-pills">
-                            <div class="like-dislike-pill">
-                                <button class="pill-btn" id="likeBtn">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/>
-                                    </svg>
-                                    <span id="likeCount">0</span>
-                                </button>
-                                <div class="pill-sep"></div>
-                                <button class="pill-btn" id="dislikeBtn">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/>
-                                    </svg>
-                                    <span id="dislikeCount">0</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Right Queue List -->
-            <div class="side-list">
-                <div class="side-list-top">
-                    <span>Видео (<span id="listCount">0</span>)</span>
-                    <button style="background:none;border:none;color:var(--accent-cyan);cursor:pointer;font-size:12px;" onclick="triggerImport('video')">+ Добавить</button>
-                </div>
-                <div id="playlistEl" style="display:flex;flex-direction:column;gap:6px;"></div>
-            </div>
-        </section>
-
-        <!-- SHORTS VIEW -->
-        <section class="shorts-view" id="shortsView">
-            <div class="shorts-stage">
-                <!-- Vertical Shorts Player (No text inside) -->
-                <div class="shorts-frame" id="shortsFrame">
-                    <div class="empty-player-trigger" id="shortEmptyTrigger" onclick="triggerImport('short')" title="Импортировать Shorts">
-                        <div class="empty-plus-circle">
-                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-                            </svg>
-                        </div>
-                    </div>
-                    <video id="shortVideo" loop playsinline style="display:none;"></video>
-                </div>
-
-                <!-- Right Vertical Action Buttons -->
-                <div class="shorts-actions">
-                    <button class="short-act-btn" id="shortLikeBtn">
-                        <div class="short-circle">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/>
-                            </svg>
-                        </div>
-                        <span id="shortLikeCount">0</span>
-                    </button>
-
-                    <button class="short-act-btn" id="shortDislikeBtn">
-                        <div class="short-circle">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/>
-                            </svg>
-                        </div>
-                        <span id="shortDislikeCount">0</span>
-                    </button>
-
-                    <button class="short-act-btn" onclick="triggerImport('short')" title="Импорт Shorts">
-                        <div class="short-circle" style="border: 1px solid var(--accent-cyan);">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-                            </svg>
-                        </div>
-                        <span>Импорт</span>
-                    </button>
-
-                    <div class="shorts-nav-arrows">
-                        <button class="icon-btn" style="background:var(--bg-chip);" onclick="navShort(-1)" title="Предыдущий">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="18 15 12 9 6 15"/></svg>
-                        </button>
-                        <button class="icon-btn" style="background:var(--bg-chip);" onclick="navShort(1)" title="Следующий">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
-                        </button>
-                    </div>
-                </div>
-            </div>
-            <div id="shortTitle" style="font-size:14px; font-weight:500; color:var(--text-secondary);">Shorts (0)</div>
-        </section>
-    </main>
-
-    <script>
-        let videos = [];
-        let shorts = [];
-        let activeVideoId = null;
-        let activeShortIdx = 0;
-
-        const videoFileInput = document.getElementById('videoFileInput');
-        const shortFileInput = document.getElementById('shortFileInput');
-
-        // Main Player Refs
-        const playerBox = document.getElementById('playerBox');
-        const emptyTrigger = document.getElementById('emptyTrigger');
-        const mainVideo = document.getElementById('mainVideo');
-        const controlsBar = document.getElementById('controlsBar');
-        const playBtn = document.getElementById('playBtn');
-        const icoPlay = document.getElementById('icoPlay');
-        const icoPause = document.getElementById('icoPause');
-        const scrubber = document.getElementById('scrubber');
-        const scrubberFill = document.getElementById('scrubberFill');
-        const timeCode = document.getElementById('timeCode');
-        const volRange = document.getElementById('volRange');
-        const muteBtn = document.getElementById('muteBtn');
-        const customFsBtn = document.getElementById('customFsBtn');
-
-        // Meta & Reactions
-        const videoTitle = document.getElementById('videoTitle');
-        const videoMeta = document.getElementById('videoMeta');
-        const likeBtn = document.getElementById('likeBtn');
-        const dislikeBtn = document.getElementById('dislikeBtn');
-        const likeCount = document.getElementById('likeCount');
-        const dislikeCount = document.getElementById('dislikeCount');
-        const playlistEl = document.getElementById('playlistEl');
-        const listCount = document.getElementById('listCount');
-        const searchInput = document.getElementById('searchInput');
-
-        // Shorts Refs
-        const shortVideo = document.getElementById('shortVideo');
-        const shortEmptyTrigger = document.getElementById('shortEmptyTrigger');
-        const shortLikeBtn = document.getElementById('shortLikeBtn');
-        const shortDislikeBtn = document.getElementById('shortDislikeBtn');
-        const shortLikeCount = document.getElementById('shortLikeCount');
-        const shortDislikeCount = document.getElementById('shortDislikeCount');
-        const shortTitle = document.getElementById('shortTitle');
-
-        // Settings Menu
-        const settingsBtn = document.getElementById('settingsBtn');
-        const settingsMenu = document.getElementById('settingsMenu');
-
-        settingsBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            settingsMenu.classList.toggle('open');
-        });
-
-        document.addEventListener('click', (e) => {
-            if (!settingsMenu.contains(e.target) && e.target !== settingsBtn) {
-                closeSettings();
-            }
-        });
-
-        function closeSettings() {
-            settingsMenu.classList.remove('open');
-        }
-
-        // PC / Mobile Mode Switch
-        function setDeviceMode(mode) {
-            const pcBtn = document.getElementById('pcModeBtn');
-            const mobBtn = document.getElementById('mobileModeBtn');
-            const pcCheck = document.getElementById('pcCheck');
-            const mobCheck = document.getElementById('mobileCheck');
-
-            if (mode === 'mobile') {
-                document.body.classList.add('mobile-mode');
-                mobBtn.classList.add('active-mode');
-                pcBtn.classList.remove('active-mode');
-                mobCheck.textContent = '✓';
-                pcCheck.textContent = '';
-            } else {
-                document.body.classList.remove('mobile-mode');
-                pcBtn.classList.add('active-mode');
-                mobBtn.classList.remove('active-mode');
-                pcCheck.textContent = '✓';
-                mobCheck.textContent = '';
-            }
-            closeSettings();
-        }
-
-        // Tabs Navigation (Home vs Shorts)
-        function switchTab(tab) {
-            const homeView = document.getElementById('homeView');
-            const shortsView = document.getElementById('shortsView');
-            const tabHome = document.getElementById('tabHome');
-            const tabShorts = document.getElementById('tabShorts');
-
-            if (tab === 'shorts') {
-                mainVideo.pause();
-                homeView.style.display = 'none';
-                shortsView.style.display = 'flex';
-                tabShorts.classList.add('active');
-                tabHome.classList.remove('active');
-                renderShort();
-            } else {
-                shortVideo.pause();
-                shortsView.style.display = 'none';
-                homeView.style.display = 'grid';
-                tabHome.classList.add('active');
-                tabShorts.classList.remove('active');
-            }
-        }
-
-        // Import Triggers
-        function triggerImport(type) {
-            if (type === 'short') {
-                shortFileInput.click();
-            } else {
-                videoFileInput.click();
-            }
-        }
-
-        videoFileInput.addEventListener('change', (e) => {
-            const files = Array.from(e.target.files);
-            if (!files.length) return;
-
-            files.forEach(file => {
-                videos.push({
-                    id: Date.now() + Math.random(),
-                    title: file.name.replace(/\.[^/.]+$/, ""),
-                    url: URL.createObjectURL(file),
-                    likes: 0,
-                    dislikes: 0,
-                    reaction: null
-                });
-            });
-
-            renderPlaylist();
-            if (!activeVideoId && videos.length > 0) {
-                loadVideo(videos[0].id);
-            }
-            videoFileInput.value = '';
-        });
-
-        shortFileInput.addEventListener('change', (e) => {
-            const files = Array.from(e.target.files);
-            if (!files.length) return;
-
-            files.forEach(file => {
-                shorts.push({
-                    id: Date.now() + Math.random(),
-                    title: file.name.replace(/\.[^/.]+$/, ""),
-                    url: URL.createObjectURL(file),
-                    likes: 0,
-                    dislikes: 0,
-                    reaction: null
-                });
-            });
-
-            activeShortIdx = shorts.length - files.length;
-            switchTab('shorts');
-            shortFileInput.value = '';
-        });
-
-        // Render Regular Playlist
-        function renderPlaylist(filter = '') {
-            const filtered = videos.filter(v => v.title.toLowerCase().includes(filter.toLowerCase()));
-            listCount.textContent = videos.length;
-            videoMeta.textContent = `${videos.length} видео`;
-            playlistEl.innerHTML = '';
-
-            filtered.forEach(v => {
-                const row = document.createElement('div');
-                row.className = `v-item ${v.id === activeVideoId ? 'active' : ''}`;
-                row.innerHTML = `
-                    <div class="v-thumb">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-                    </div>
-                    <div class="v-item-info">
-                        <div class="v-item-title">${v.title}</div>
-                        <div class="v-item-meta">👍 ${v.likes} • 👎 ${v.dislikes}</div>
-                    </div>
-                `;
-                row.onclick = () => loadVideo(v.id);
-                playlistEl.appendChild(row);
-            });
-        }
-
-        function loadVideo(id) {
-            const v = videos.find(item => item.id === id);
-            if (!v) return;
-
-            activeVideoId = id;
-            emptyTrigger.style.display = 'none';
-            mainVideo.style.display = 'block';
-            controlsBar.style.display = 'flex';
-
-            mainVideo.src = v.url;
-            mainVideo.play();
-            videoTitle.textContent = v.title;
-            updateVideoReactions(v);
-            renderPlaylist(searchInput.value);
-        }
-
-        // Main Player Controls
-        function toggleMainPlay() {
-            if (!activeVideoId) return;
-            if (mainVideo.paused) mainVideo.play();
-            else mainVideo.pause();
-        }
-
-        playBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleMainPlay(); });
-        mainVideo.addEventListener('click', toggleMainPlay);
-
-        mainVideo.addEventListener('play', () => {
-            icoPlay.style.display = 'none';
-            icoPause.style.display = 'block';
-            playerBox.classList.remove('paused');
-        });
-
-        mainVideo.addEventListener('pause', () => {
-            icoPlay.style.display = 'block';
-            icoPause.style.display = 'none';
-            playerBox.classList.add('paused');
-        });
-
-        function fmtTime(s) {
-            if (isNaN(s)) return "00:00";
-            const m = Math.floor(s / 60);
-            const sec = Math.floor(s % 60);
-            return `${m < 10 ? '0' : ''}${m}:${sec < 10 ? '0' : ''}${sec}`;
-        }
-
-        mainVideo.addEventListener('timeupdate', () => {
-            const pct = (mainVideo.currentTime / mainVideo.duration) * 100 || 0;
-            scrubberFill.style.width = `${pct}%`;
-            timeCode.textContent = `${fmtTime(mainVideo.currentTime)} / ${fmtTime(mainVideo.duration)}`;
-        });
-
-        scrubber.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (!activeVideoId) return;
-            const rect = scrubber.getBoundingClientRect();
-            mainVideo.currentTime = ((e.clientX - rect.left) / rect.width) * mainVideo.duration;
-        });
-
-        volRange.addEventListener('input', (e) => {
-            e.stopPropagation();
-            mainVideo.volume = e.target.value;
-            mainVideo.muted = e.target.value == 0;
-        });
-
-        muteBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            mainVideo.muted = !mainVideo.muted;
-            volRange.value = mainVideo.muted ? 0 : mainVideo.volume || 1;
-        });
-
-        customFsBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (!document.fullscreenElement) {
-                playerBox.requestFullscreen().catch(() => {});
-            } else {
-                document.exitFullscreen();
-            }
-        });
-
-        // Video Likes / Dislikes
-        function updateVideoReactions(v) {
-            likeCount.textContent = v.likes;
-            dislikeCount.textContent = v.dislikes;
-            likeBtn.classList.toggle('liked', v.reaction === 'like');
-            dislikeBtn.classList.toggle('disliked', v.reaction === 'dislike');
-        }
-
-        likeBtn.addEventListener('click', () => {
-            const v = videos.find(item => item.id === activeVideoId);
-            if (!v) return;
-            if (v.reaction === 'like') { v.likes--; v.reaction = null; }
-            else { if (v.reaction === 'dislike') v.dislikes--; v.likes++; v.reaction = 'like'; }
-            updateVideoReactions(v);
-            renderPlaylist(searchInput.value);
-        });
-
-        dislikeBtn.addEventListener('click', () => {
-            const v = videos.find(item => item.id === activeVideoId);
-            if (!v) return;
-            if (v.reaction === 'dislike') { v.dislikes--; v.reaction = null; }
-            else { if (v.reaction === 'like') v.likes--; v.dislikes++; v.reaction = 'dislike'; }
-            updateVideoReactions(v);
-            renderPlaylist(searchInput.value);
-        });
-
-        // SHORTS LOGIC
-        function renderShort() {
-            if (shorts.length === 0) {
-                shortEmptyTrigger.style.display = 'flex';
-                shortVideo.style.display = 'none';
-                shortVideo.removeAttribute('src');
-                shortLikeCount.textContent = '0';
-                shortDislikeCount.textContent = '0';
-                shortLikeBtn.classList.remove('liked');
-                shortDislikeBtn.classList.remove('disliked');
-                shortTitle.textContent = 'Shorts (0)';
-                return;
-            }
-
-            const s = shorts[activeShortIdx];
-            shortEmptyTrigger.style.display = 'none';
-            shortVideo.style.display = 'block';
-            shortVideo.src = s.url;
-            shortVideo.play().catch(() => {});
-
-            shortTitle.textContent = `${s.title} (${activeShortIdx + 1}/${shorts.length})`;
-            updateShortReactions(s);
-        }
-
-        shortVideo.addEventListener('click', () => {
-            if (shortVideo.paused) shortVideo.play();
-            else shortVideo.pause();
-        });
-
-        function navShort(dir) {
-            if (shorts.length === 0) return;
-            activeShortIdx = (activeShortIdx + dir + shorts.length) % shorts.length;
-            renderShort();
-        }
-
-        function updateShortReactions(s) {
-            shortLikeCount.textContent = s.likes;
-            shortDislikeCount.textContent = s.dislikes;
-            shortLikeBtn.classList.toggle('liked', s.reaction === 'like');
-            shortDislikeBtn.classList.toggle('disliked', s.reaction === 'dislike');
-        }
-
-        shortLikeBtn.addEventListener('click', () => {
-            if (!shorts.length) return;
-            const s = shorts[activeShortIdx];
-            if (s.reaction === 'like') { s.likes--; s.reaction = null; }
-            else { if (s.reaction === 'dislike') s.dislikes--; s.likes++; s.reaction = 'like'; }
-            updateShortReactions(s);
-        });
-
-        shortDislikeBtn.addEventListener('click', () => {
-            if (!shorts.length) return;
-            const s = shorts[activeShortIdx];
-            if (s.reaction === 'dislike') { s.dislikes--; s.reaction = null; }
-            else { if (s.reaction === 'like') s.likes--; s.dislikes++; s.reaction = 'dislike'; }
-            updateShortReactions(s);
-        });
-
-        // Clear All
-        function clearAllMedia() {
-            videos.forEach(v => URL.revokeObjectURL(v.url));
-            shorts.forEach(s => URL.revokeObjectURL(s.url));
-            videos = [];
-            shorts = [];
-            activeVideoId = null;
-            activeShortIdx = 0;
-
-            mainVideo.pause();
-            mainVideo.removeAttribute('src');
-            mainVideo.style.display = 'none';
-            controlsBar.style.display = 'none';
-            emptyTrigger.style.display = 'flex';
-            videoTitle.textContent = 'BlueTube';
-            likeCount.textContent = '0';
-            dislikeCount.textContent = '0';
-            likeBtn.classList.remove('liked');
-            dislikeBtn.classList.remove('disliked');
-
-            renderPlaylist();
-            renderShort();
-        }
-
-        searchInput.addEventListener('input', (e) => renderPlaylist(e.target.value));
-    </script>
+<body class="ny">
+<canvas id="snow"></canvas>
+<div class="garland" id="garland"></div>
+
+<header>
+<div class="logo" id="logoBtn">
+<div class="l-bdg">
+<svg class="hat" viewBox="0 0 28 20" fill="none"><path d="M5 15C7 6 16 2 24 6C20 8 18 12 18 15H5Z" fill="#e63946"/><circle cx="24.5" cy="6.5" r="2.6" fill="#fff"/><rect x="3.5" y="13.5" width="16" height="3.5" rx="1.7" fill="#fff"/></svg>
+<svg width="12" height="12" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>
+</div>
+<span>Blue<span style="color:var(--cy)">Tube</span></span>
+</div>
+<div class="h-r">
+<button type="button" class="btn-b" id="linkBtn">По ссылке</button>
+<button type="button" class="btn-p" id="impBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span>Импорт</span></button>
+<button type="button" class="i-btn" id="sBtn"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+<div class="menu" id="sMenu">
+<div class="m-t">Режим</div>
+<button type="button" class="m-i act" id="mPc"><span>ПК версия</span><span id="cPc">✓</span></button>
+<button type="button" class="m-i" id="mMb"><span>Мобильная версия</span><span id="cMb"></span></button>
+<div class="m-d"></div>
+<div class="m-t">Оформление</div>
+<button type="button" class="m-i act" id="mNy"><span>Новогодняя тема</span><span id="cNy">✓</span></button>
+<div class="m-d"></div>
+<button type="button" class="m-i" id="mImpV"><span>Импорт видео</span><span>+</span></button>
+<button type="button" class="m-i" id="mImpS"><span>Импорт Shorts</span><span>+</span></button>
+<div class="m-d"></div>
+<button type="button" class="m-i" style="color:var(--dg)" id="mClr"><span>Очистить всё</span></button>
+</div>
+</div>
+<input type="file" id="fV" accept="video/*" multiple>
+<input type="file" id="fS" accept="video/*" multiple>
+</header>
+
+<nav>
+<button type="button" class="tab act" id="tHome"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span>Главная</span></button>
+<button type="button" class="tab" id="tShorts"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none"/></svg><span>Shorts</span></button>
+<button type="button" class="tab" id="tImp"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>Импорт</span></button>
+</nav>
+
+<main>
+<section class="grid" id="homeGrid"></section>
+
+<section class="watch" id="watchView">
+<div>
+<div class="p-box paused" id="pBox">
+<div class="emp-tr" id="empTr"><div class="plus-c"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div></div>
+<video id="mVid" style="display:none"></video>
+<iframe id="mFrm" style="display:none" allowfullscreen allow="autoplay;encrypted-media;picture-in-picture"></iframe>
+<div class="ctrls" id="ctrls">
+<div class="scrub" id="scrub"><div class="s-fill" id="sFill"></div></div>
+<div class="c-bot">
+<div class="c-grp">
+<button type="button" class="p-btn" id="pBtn"><svg id="iPl" width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><svg id="iPs" width="19" height="19" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg></button>
+<button type="button" class="p-btn" id="mBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
+<input type="range" class="vol" id="vol" min="0" max="1" step="0.05" value="1">
+<span class="tm" id="tm">00:00 / 00:00</span>
+</div>
+<button type="button" class="fs-btn" id="fsBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
+</div>
+</div>
+</div>
+<div class="meta">
+<div class="v-tl" id="vTl">BlueTube</div>
+<div class="v-act">
+<div class="ch-i"><div class="av">BT</div><div style="font-size:14px;font-weight:600">BlueTube</div></div>
+<div class="pill">
+<button type="button" class="pl-b" id="lkB"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg><span id="lkC">0</span></button>
+<div class="sep"></div>
+<button type="button" class="pl-b" id="dlB"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg><span id="dlC">0</span></button>
+</div>
+</div>
+</div>
+</div>
+<div class="s-list" id="sideList"></div>
+</section>
+
+<section class="shorts" id="shortsView">
+<div class="sh-st">
+<div class="sh-fr" id="shFr">
+<div class="emp-tr" id="shEmp"><div class="plus-c"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div></div>
+<video id="shVid" loop playsinline style="display:none"></video>
+</div>
+<div class="sh-ac">
+<button type="button" class="sh-b" id="sLk"><div class="sh-c"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg></div><span id="sLkC">0</span></button>
+<button type="button" class="sh-b" id="sDl"><div class="sh-c"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg></div><span id="sDlC">0</span></button>
+<button type="button" class="sh-b" id="sImpBtn"><div class="sh-c" style="border:1px solid var(--cy)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div><span>Импорт</span></button>
+<button type="button" class="i-btn" style="background:var(--ch)" id="sPrev"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="18 15 12 9 6 15"/></svg></button>
+<button type="button" class="i-btn" style="background:var(--ch)" id="sNext"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg></button>
+</div>
+</div>
+</section>
+</main>
+
+<div class="modal" id="lMod">
+<div class="m-box">
+<input type="url" id="lInp" placeholder="https://...">
+<button type="button" class="btn-b" id="lPlayBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+</div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  var vids = [], shs = [], cur = null, sIdx = 0;
+  function $(id) { return document.getElementById(id); }
+
+  var gEl = $("garland");
+  for (var i = 0; i < 28; i++) {
+    var b = document.createElement("span");
+    b.className = "bulb";
+    gEl.appendChild(b);
+  }
+
+  var cv = $("snow"), ctx = cv.getContext("2d"), flakes = [];
+  function resizeSnow() {
+    cv.width = window.innerWidth;
+    cv.height = window.innerHeight;
+  }
+  resizeSnow();
+  window.addEventListener("resize", resizeSnow);
+  for (var j = 0; j < 55; j++) {
+    flakes.push({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: Math.random() * 2.2 + 0.8,
+      s: Math.random() * 0.8 + 0.35,
+      d: Math.random() * 0.6 - 0.3
+    });
+  }
+  function drawSnow() {
+    if (document.body.classList.contains("ny")) {
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.fillStyle = "rgba(220,245,255,0.75)";
+      ctx.beginPath();
+      for (var k = 0; k < flakes.length; k++) {
+        var f = flakes[k];
+        ctx.moveTo(f.x, f.y);
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        f.y += f.s;
+        f.x += f.d;
+        if (f.y > cv.height) { f.y = -4; f.x = Math.random() * cv.width; }
+        if (f.x > cv.width) f.x = 0;
+        if (f.x < 0) f.x = cv.width;
+      }
+      ctx.fill();
+    }
+    requestAnimationFrame(drawSnow);
+  }
+  drawSnow();
+
+  var sMenu = $("sMenu"), mVid = $("mVid"), mFrm = $("mFrm"), ctrls = $("ctrls"), empTr = $("empTr"), pBox = $("pBox");
+
+  $("sBtn").onclick = function(e) {
+    e.stopPropagation();
+    sMenu.classList.toggle("open");
+  };
+
+  document.onclick = function(e) {
+    if (!sMenu.contains(e.target) && e.target !== $("sBtn")) {
+      sMenu.classList.remove("open");
+    }
+  };
+
+  $("mNy").onclick = function() {
+    var on = document.body.classList.toggle("ny");
+    $("mNy").classList.toggle("act", on);
+    $("cNy").textContent = on ? "✓" : "";
+    sMenu.classList.remove("open");
+  };
+
+  function setMode(m) {
+    document.body.classList.toggle("mob", m === "mb");
+    $("mPc").classList.toggle("act", m === "pc");
+    $("mMb").classList.toggle("act", m === "mb");
+    $("cPc").textContent = m === "pc" ? "✓" : "";
+    $("cMb").textContent = m === "mb" ? "✓" : "";
+    sMenu.classList.remove("open");
+  }
+
+  $("mPc").onclick = function() { setMode("pc"); };
+  $("mMb").onclick = function() { setMode("mb"); };
+
+  function setTab(t) {
+    $("tHome").classList.toggle("act", t === "h");
+    $("tShorts").classList.toggle("act", t === "s");
+    $("homeGrid").style.display = t === "h" ? "grid" : "none";
+    $("watchView").style.display = t === "w" ? "grid" : "none";
+    $("shortsView").style.display = t === "s" ? "flex" : "none";
+    if (t !== "w") { mVid.pause(); mFrm.src = ""; }
+    if (t !== "s") { $("shVid").pause(); }
+  }
+
+  function goHome() { setTab("h"); renderGrid(); }
+  function goShorts() { setTab("s"); renderShort(); }
+  function imp(t) { $(t === "s" ? "fS" : "fV").click(); }
+
+  $("logoBtn").onclick = goHome;
+  $("tHome").onclick = goHome;
+  $("tShorts").onclick = goShorts;
+  $("tImp").onclick = function() { imp("v"); };
+  $("impBtn").onclick = function() { imp("v"); };
+  $("empTr").onclick = function() { imp("v"); };
+  $("shEmp").onclick = function() { imp("s"); };
+  $("sImpBtn").onclick = function() { imp("s"); };
+  $("mImpV").onclick = function() { imp("v"); sMenu.classList.remove("open"); };
+  $("mImpS").onclick = function() { imp("s"); sMenu.classList.remove("open"); };
+
+  $("linkBtn").onclick = function() {
+    $("lMod").classList.add("open");
+    $("lInp").value = "";
+    $("lInp").focus();
+  };
+
+  $("lMod").onclick = function(e) {
+    if (e.target === this) this.classList.remove("open");
+  };
+
+  function toEmbed(u) {
+    var m = u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/);
+    if (m) return { t: "if", u: "https://www.youtube.com/embed/" + m[1] + "?autoplay=1" };
+    m = u.match(/rutube\.ru\/(?:video|play\/embed)\/([a-zA-Z0-9]+)/);
+    if (m) return { t: "if", u: "https://rutube.ru/play/embed/" + m[1] };
+    m = u.match(/vk\.(?:com|ru)\/video(-?\d+)_(\d+)/);
+    if (m) return { t: "if", u: "https://vk.com/video_ext.php?oid=" + m[1] + "&id=" + m[2] + "&autoplay=1" };
+    m = u.match(/vimeo\.com\/(\d+)/);
+    if (m) return { t: "if", u: "https://player.vimeo.com/video/" + m[1] + "?autoplay=1" };
+    m = u.match(/(?:dailymotion\.com\/video\/|dai\.ly\/)([a-zA-Z0-9]+)/);
+    if (m) return { t: "if", u: "https://www.dailymotion.com/embed/video/" + m[1] + "?autoplay=1" };
+    if (/\.(mp4|webm|ogg|mov)(\?|$)/i.test(u)) return { t: "vd", u: u };
+    return { t: "if", u: u };
+  }
+
+  function playLink() {
+    var raw = $("lInp").value.trim();
+    if (!raw) return;
+    $("lMod").classList.remove("open");
+    var res = toEmbed(raw);
+    cur = { id: "ext", tl: raw, lk: 0, dl: 0, r: null };
+    setTab("w");
+    empTr.style.display = "none";
+    if (res.t === "vd") {
+      mFrm.style.display = "none";
+      mFrm.src = "";
+      mVid.style.display = "block";
+      ctrls.style.display = "flex";
+      mVid.src = res.u;
+      mVid.play().catch(function() {});
+    } else {
+      mVid.pause();
+      mVid.style.display = "none";
+      ctrls.style.display = "none";
+      mFrm.style.display = "block";
+      mFrm.src = res.u;
+    }
+    $("vTl").textContent = raw;
+    updReact(cur);
+    renderSide();
+  }
+
+  $("lPlayBtn").onclick = playLink;
+  $("lInp").onkeydown = function(e) { if (e.key === "Enter") playLink(); };
+
+  $("fV").onchange = function(e) {
+    Array.from(e.target.files).forEach(function(f) {
+      vids.push({
+        id: Date.now() + Math.random(),
+        tl: f.name.replace(/\.[^/.]+$/, ""),
+        u: URL.createObjectURL(f),
+        lk: 0, dl: 0, r: null
+      });
+    });
+    e.target.value = "";
+    goHome();
+  };
+
+  $("fS").onchange = function(e) {
+    var fs = Array.from(e.target.files);
+    if (!fs.length) return;
+    fs.forEach(function(f) {
+      shs.push({
+        tl: f.name.replace(/\.[^/.]+$/, ""),
+        u: URL.createObjectURL(f),
+        lk: 0, dl: 0, r: null
+      });
+    });
+    sIdx = shs.length - fs.length;
+    e.target.value = "";
+    goShorts();
+  };
+
+  function renderGrid() {
+    var g = $("homeGrid");
+    g.innerHTML = "";
+    if (!vids.length) {
+      var emp = document.createElement("div");
+      emp.className = "empty-g";
+      emp.innerHTML = '<div class="plus-c"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>';
+      emp.querySelector(".plus-c").onclick = function() { imp("v"); };
+      g.appendChild(emp);
+      return;
+    }
+    vids.forEach(function(v) {
+      var c = document.createElement("div");
+      c.className = "card";
+      c.innerHTML = '<div class="c-th"><video src="' + v.u + '#t=0.5" preload="metadata" muted></video></div><div class="c-in"><div class="c-tl">' + v.tl + '</div><div class="c-mt">BlueTube</div></div>';
+      c.onclick = function() { openVid(v.id); };
+      g.appendChild(c);
+    });
+  }
+
+  function openVid(id) {
+    var v = vids.find(function(x) { return x.id === id; });
+    if (!v) return;
+    cur = v;
+    setTab("w");
+    empTr.style.display = "none";
+    mFrm.style.display = "none";
+    mFrm.src = "";
+    mVid.style.display = "block";
+    ctrls.style.display = "flex";
+    mVid.src = v.u;
+    mVid.play();
+    $("vTl").textContent = v.tl;
+    updReact(v);
+    renderSide();
+  }
+
+  function renderSide() {
+    var s = $("sideList");
+    s.innerHTML = "";
+    vids.forEach(function(v) {
+      var r = document.createElement("div");
+      r.className = "v-row" + (cur && cur.id === v.id ? " act" : "");
+      r.innerHTML = '<div class="r-th"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div><div style="font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis">' + v.tl + '</div>';
+      r.onclick = function() { openVid(v.id); };
+      s.appendChild(r);
+    });
+  }
+
+  function tPlay() {
+    if (mVid.style.display !== "none") {
+      if (mVid.paused) mVid.play(); else mVid.pause();
+    }
+  }
+
+  $("pBtn").onclick = function(e) { e.stopPropagation(); tPlay(); };
+  mVid.onclick = tPlay;
+  mVid.onplay = function() { $("iPl").style.display = "none"; $("iPs").style.display = "block"; pBox.classList.remove("paused"); };
+  mVid.onpause = function() { $("iPl").style.display = "block"; $("iPs").style.display = "none"; pBox.classList.add("paused"); };
+
+  function fmt(s) {
+    if (isNaN(s)) return "00:00";
+    var m = Math.floor(s / 60), sec = Math.floor(s % 60);
+    return (m < 10 ? "0" : "") + m + ":" + (sec < 10 ? "0" : "") + sec;
+  }
+
+  mVid.ontimeupdate = function() {
+    $("sFill").style.width = ((mVid.currentTime / mVid.duration) * 100 || 0) + "%";
+    $("tm").textContent = fmt(mVid.currentTime) + " / " + fmt(mVid.duration);
+  };
+
+  $("scrub").onclick = function(e) {
+    e.stopPropagation();
+    var r = $("scrub").getBoundingClientRect();
+    mVid.currentTime = ((e.clientX - r.left) / r.width) * mVid.duration;
+  };
+
+  $("vol").oninput = function(e) {
+    e.stopPropagation();
+    mVid.volume = e.target.value;
+    mVid.muted = e.target.value == 0;
+  };
+
+  $("mBtn").onclick = function(e) {
+    e.stopPropagation();
+    mVid.muted = !mVid.muted;
+    $("vol").value = mVid.muted ? 0 : mVid.volume || 1;
+  };
+
+  $("fsBtn").onclick = function(e) {
+    e.stopPropagation();
+    if (!document.fullscreenElement) pBox.requestFullscreen().catch(function() {});
+    else document.exitFullscreen();
+  };
+
+  function updReact(o) {
+    $("lkC").textContent = o.lk;
+    $("dlC").textContent = o.dl;
+    $("lkB").classList.toggle("lk", o.r === "l");
+    $("dlB").classList.toggle("dl", o.r === "d");
+  }
+
+  function react(o, t, fn) {
+    if (!o) return;
+    if (o.r === t) { o[t === "l" ? "lk" : "dl"]--; o.r = null; }
+    else {
+      if (o.r) o[o.r === "l" ? "lk" : "dl"]--;
+      o[t === "l" ? "lk" : "dl"]++;
+      o.r = t;
+    }
+    fn(o);
+  }
+
+  $("lkB").onclick = function() { react(cur, "l", updReact); };
+  $("dlB").onclick = function() { react(cur, "d", updReact); };
+
+  function renderShort() {
+    var sv = $("shVid");
+    if (!shs.length) {
+      $("shEmp").style.display = "flex";
+      sv.style.display = "none";
+      sv.src = "";
+      updS({ lk: 0, dl: 0, r: null });
+      return;
+    }
+    var s = shs[sIdx];
+    $("shEmp").style.display = "none";
+    sv.style.display = "block";
+    sv.src = s.u;
+    sv.play().catch(function() {});
+    updS(s);
+  }
+
+  function updS(s) {
+    $("sLkC").textContent = s.lk;
+    $("sDlC").textContent = s.dl;
+    $("sLk").classList.toggle("lk", s.r === "l");
+    $("sDl").classList.toggle("dl", s.r === "d");
+  }
+
+  $("shVid").onclick = function() {
+    var sv = $("shVid");
+    if (sv.paused) sv.play(); else sv.pause();
+  };
+
+  function navS(d) {
+    if (shs.length) {
+      sIdx = (sIdx + d + shs.length) % shs.length;
+      renderShort();
+    }
+  }
+
+  $("sPrev").onclick = function() { navS(-1); };
+  $("sNext").onclick = function() { navS(1); };
+  $("sLk").onclick = function() { react(shs[sIdx], "l", updS); };
+  $("sDl").onclick = function() { react(shs[sIdx], "d", updS); };
+
+  $("mClr").onclick = function() {
+    vids.forEach(function(v) { URL.revokeObjectURL(v.u); });
+    shs.forEach(function(s) { URL.revokeObjectURL(s.u); });
+    vids = []; shs = []; cur = null; sIdx = 0;
+    sMenu.classList.remove("open");
+    goHome();
+  };
+
+  goHome();
+});
+</script>
 </body>
 </html>
