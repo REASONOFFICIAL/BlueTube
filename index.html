@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BlueTube</title>
+<style>
+  :root {
+    --bg-main: #030712;
+    --bg-panel: rgba(10, 20, 45, 0.72);
+    --bg-card: rgba(13, 28, 62, 0.65);
+    --neon-primary: #00d4ff;
+    --neon-secondary: #0066ff;
+    --neon-glow: 0 0 12px rgba(0, 212, 255, 0.65), 0 0 28px rgba(0, 102, 255, 0.45);
+    --text-main: #e6f4ff;
+    --text-muted: #7aa2d6;
+    --border-neon: rgba(0, 212, 255, 0.35);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    background: radial-gradient(circle at 20% 0%, #07193d 0%, #030712 55%, #010308 100%);
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+    transition: all 0.35s ease;
+  }
+
+  /* Ambient Grid Background */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0, 212, 255, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 212, 255, 0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Effects Canvas (Snow / Autumn Leaves) */
+  #weather-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 50;
+  }
+
+  /* Christmas Garland */
+  .garland-bar {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 36px;
+    z-index: 120;
+    pointer-events: none;
+    justify-content: space-around;
+    align-items: flex-start;
+    padding: 0 10px;
+    overflow: hidden;
+  }
+
+  body.theme-newyear .garland-bar {
+    display: flex;
+  }
+
+  body.theme-newyear .navbar {
+    margin-top: 22px;
+  }
+
+  .garland-wire {
+    position: absolute;
+    top: -12px;
+    left: -5%;
+    width: 110%;
+    height: 24px;
+    border-bottom: 2px solid #163d28;
+    border-radius: 50%;
+  }
+
+  .bulb {
+    width: 12px;
+    height: 18px;
+    border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+    margin-top: 8px;
+    position: relative;
+    animation: twinkle 1.6s infinite alternate;
+  }
+
+  .bulb::before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: 3px;
+    width: 6px;
+    height: 5px;
+    background: #1c2833;
+    border-radius: 2px;
+  }
+
+  .bulb:nth-child(4n+1) { background: #00e5ff; box-shadow: 0 0 12px #00e5ff, 0 0 22px #00e5ff; animation-delay: 0s; }
+  .bulb:nth-child(4n+2) { background: #ff2a6d; box-shadow: 0 0 12px #ff2a6d, 0 0 22px #ff2a6d; animation-delay: 0.4s; }
+  .bulb:nth-child(4n+3) { background: #ffd500; box-shadow: 0 0 12px #ffd500, 0 0 22px #ffd500; animation-delay: 0.8s; }
+  .bulb:nth-child(4n+4) { background: #05ffa1; box-shadow: 0 0 12px #05ffa1, 0 0 22px #05ffa1; animation-delay: 1.2s; }
+
+  @keyframes twinkle {
+    0% { opacity: 0.45; transform: scale(0.92); }
+    100% { opacity: 1; transform: scale(1.08); }
+  }
+
+  /* Autumn Theme Accent Override */
+  body.theme-autumn {
+    --neon-primary: #ff9e2c;
+    --neon-secondary: #ff5500;
+    --neon-glow: 0 0 14px rgba(255, 158, 44, 0.65), 0 0 28px rgba(255, 85, 0, 0.4);
+    --border-neon: rgba(255, 158, 44, 0.45);
+  }
+
+  /* App Container for PC vs Phone Simulation */
+  .viewport-wrapper {
+    position: relative;
+    z-index: 10;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: all 0.4s ease;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 1440px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Phone Mode Simulation */
+  body.mode-phone .viewport-wrapper {
+    padding: 28px 12px;
+  }
+
+  body.mode-phone .app-shell {
+    max-width: 412px;
+    min-height: 820px;
+    border: 3px solid var(--neon-primary);
+    border-radius: 38px;
+    background: rgba(4, 10, 26, 0.94);
+    box-shadow: 0 0 35px rgba(0, 212, 255, 0.35), inset 0 0 20px rgba(0, 212, 255, 0.15);
+    overflow: hidden;
+    position: relative;
+  }
+
+  body.mode-phone .navbar {
+    flex-wrap: wrap;
+    padding: 14px 16px;
+    gap: 10px;
+  }
+
+  body.mode-phone .nav-tabs {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  body.mode-phone .nav-btn {
+    flex: 1;
+    padding: 9px 8px;
+    font-size: 13px;
+    justify-content: center;
+  }
+
+  body.mode-phone .main-content {
+    padding: 16px;
+  }
+
+  body.mode-phone .video-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Top Navigation Bar */
+  .navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 32px;
+    background: var(--bg-panel);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border-neon);
+    box-shadow: 0 4px 25px rgba(0, 0, 0, 0.6);
+    position: sticky;
+    top: 0;
+    z-index: 90;
+    transition: margin-top 0.3s ease;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .brand-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--neon-primary), var(--neon-secondary));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--neon-glow);
+  }
+
+  .brand-icon svg {
+    width: 22px;
+    height: 22px;
+    fill: #fff;
+  }
+
+  .brand-title {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    background: linear-gradient(90deg, #ffffff, var(--neon-primary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 20px rgba(0, 212, 255, 0.4);
+  }
+
+  .nav-tabs {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 12px;
+    border: 1px solid var(--border-neon);
+    background: rgba(8, 22, 52, 0.7);
+    color: var(--text-main);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    text-decoration: none;
+  }
+
+  .nav-btn:hover, .nav-btn.active {
+    background: linear-gradient(135deg, rgba(0, 212, 255, 0.22), rgba(0, 102, 255, 0.28));
+    border-color: var(--neon-primary);
+    box-shadow: var(--neon-glow);
+    transform: translateY(-1px);
+  }
+
+  .nav-btn.vk-btn {
+    border-color: rgba(0, 119, 255, 0.65);
+    background: linear-gradient(135deg, rgba(0, 119, 255, 0.25), rgba(0, 68, 180, 0.35));
+  }
+
+  .nav-btn.vk-btn:hover {
+    background: linear-gradient(135deg, #0077ff, #0055cc);
+    box-shadow: 0 0 18px rgba(0, 119, 255, 0.8);
+  }
+
+  /* Main Area */
+  .main-content {
+    flex: 1;
+    padding: 28px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .tab-section {
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .tab-section.active {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Empty State Hero */
+  .empty-hero {
+    border: 1px dashed var(--neon-primary);
+    border-radius: 24px;
+    background: var(--bg-panel);
+    backdrop-filter: blur(14px);
+    padding: 64px 24px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    box-shadow: inset 0 0 40px rgba(0, 212, 255, 0.08);
+  }
+
+  .hero-orb {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0, 212, 255, 0.35) 0%, rgba(0, 102, 255, 0.1) 70%);
+    border: 1px solid var(--neon-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--neon-glow);
+  }
+
+  .empty-hero h2 {
+    font-size: 26px;
+    font-weight: 700;
+  }
+
+  .empty-hero p {
+    color: var(--text-muted);
+    max-width: 460px;
+    line-height: 1.5;
+    font-size: 15px;
+  }
+
+  .primary-action-btn {
+    padding: 13px 26px;
+    border-radius: 14px;
+    border: none;
+    background: linear-gradient(135deg, var(--neon-primary), var(--neon-secondary));
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: var(--neon-glow);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .primary-action-btn:hover {
+    transform: scale(1.03);
+    box-shadow: 0 0 22px var(--neon-primary);
+  }
+
+  /* Player Box */
+  .player-card {
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+    background: var(--bg-panel);
+    border: 1px solid var(--neon-primary);
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: var(--neon-glow);
+  }
+
+  .player-card.visible {
+    display: flex;
+  }
+
+  .video-wrapper {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(0, 212, 255, 0.3);
+  }
+
+  video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #000;
+  }
+
+  .player-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .player-title {
+    font-size: 19px;
+    font-weight: 700;
+  }
+
+  /* Video Library Grid */
+  .library-header {
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .library-header.visible {
+    display: flex;
+  }
+
+  .video-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  .video-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-neon);
+    border-radius: 18px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .video-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--neon-primary);
+    box-shadow: var(--neon-glow);
+  }
+
+  .card-thumb {
+    aspect-ratio: 16 / 9;
+    background: linear-gradient(135deg, #061433, #0b2559);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .card-body {
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .card-title {
+    font-weight: 600;
+    font-size: 15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .delete-btn {
+    background: rgba(255, 59, 92, 0.16);
+    border: 1px solid rgba(255, 59, 92, 0.45);
+    color: #ff6b86;
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .delete-btn:hover {
+    background: rgba(255, 59, 92, 0.35);
+  }
+
+  /* Settings Tab */
+  .settings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+  }
+
+  .settings-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-neon);
+    border-radius: 20px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    backdrop-filter: blur(12px);
+  }
+
+  .settings-card h3 {
+    font-size: 18px;
+    color: var(--neon-primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .settings-card p {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+
+  .option-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--border-neon);
+    background: rgba(6, 16, 40, 0.75);
+    color: var(--text-main);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .option-btn:hover {
+    border-color: var(--neon-primary);
+  }
+
+  .option-btn.selected {
+    background: linear-gradient(135deg, rgba(0, 212, 255, 0.24), rgba(0, 102, 255, 0.28));
+    border-color: var(--neon-primary);
+    box-shadow: var(--neon-glow);
+  }
+
+  .badge {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    background: rgba(0, 212, 255, 0.2);
+    color: var(--neon-primary);
+  }
+
+  #file-input {
+    display: none;
+  }
+</style>
+</head>
+<body class="theme-default mode-pc">
+
+  <!-- New Year Garland -->
+  <div class="garland-bar" id="garland-bar">
+    <div class="garland-wire"></div>
+  </div>
+
+  <!-- Weather Particles Canvas -->
+  <canvas id="weather-canvas"></canvas>
+
+  <div class="viewport-wrapper">
+    <div class="app-shell">
+
+      <!-- Top Navigation -->
+      <header class="navbar">
+        <div class="brand" onclick="switchTab('watch')">
+          <div class="brand-icon">
+            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+          <span class="brand-title">BlueTube</span>
+        </div>
+
+        <nav class="nav-tabs">
+          <button class="nav-btn active" id="tab-btn-watch" onclick="handleWatchTabClick()">
+            <span>▶</span> Смотреть
+          </button>
+          <a class="nav-btn vk-btn" href="https://vk.com" target="_blank" rel="noopener noreferrer">
+            <span>VK</span> ВК Видео
+          </a>
+          <button class="nav-btn" id="tab-btn-settings" onclick="switchTab('settings')">
+            <span>⚙</span> Настройки
+          </button>
+        </nav>
+      </header>
+
+      <input type="file" id="file-input" accept="video/*" multiple onchange="handleVideoImport(event)">
+
+      <!-- Main Content -->
+      <main class="main-content">
+
+        <!-- WATCH SECTION -->
+        <section class="tab-section active" id="section-watch">
+
+          <!-- Active Video Player -->
+          <div class="player-card" id="player-card">
+            <div class="video-wrapper">
+              <video id="main-player" controls playsinline></video>
+            </div>
+            <div class="player-meta">
+              <div class="player-title" id="current-video-title">Название видео</div>
+              <button class="nav-btn" onclick="triggerImport()">+ Импорт ещё видео</button>
+            </div>
+          </div>
+
+          <!-- Empty State -->
+          <div class="empty-hero" id="empty-hero">
+            <div class="hero-orb">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--neon-primary);">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </div>
+            <h2>Ваша лента BlueTube пуста</h2>
+            <p>Нажмите на кнопку ниже или на вкладку «Смотреть», чтобы импортировать видеофайл с устройства и начать просмотр в неоновом плеере.</p>
+            <button class="primary-action-btn" onclick="triggerImport()">Импортировать видео</button>
+          </div>
+
+          <!-- Imported Library -->
+          <div class="library-header" id="library-header">
+            <h3>Загруженные видео</h3>
+            <button class="nav-btn" onclick="clearAllVideos()">Очистить всё</button>
+          </div>
+          <div class="video-grid" id="video-grid"></div>
+
+        </section>
+
+        <!-- SETTINGS SECTION -->
+        <section class="tab-section" id="section-settings">
+          <div class="settings-grid">
+
+            <!-- Device Mode -->
+            <div class="settings-card">
+              <h3>📱 Версия интерфейса</h3>
+              <p>Переключайте отображение сайта между полноэкранным режимом для компьютера и компактным режимом смартфона.</p>
+              <div class="option-group">
+                <button class="option-btn selected" id="mode-btn-pc" onclick="setDeviceMode('pc')">
+                  <span>💻 Версия для ПК</span>
+                  <span class="badge">Широкий экран</span>
+                </button>
+                <button class="option-btn" id="mode-btn-phone" onclick="setDeviceMode('phone')">
+                  <span>📲 Версия для телефона</span>
+                  <span class="badge">Мобильный вид</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Seasonal Themes -->
+            <div class="settings-card">
+              <h3>✨ Сезонные темы оформления</h3>
+              <p>Выберите атмосферу для BlueTube: классический неон, новогодняя гирлянда со снегом или осенний листопад.</p>
+              <div class="option-group">
+                <button class="option-btn selected" id="theme-btn-default" onclick="setTheme('default')">
+                  <span>🔵 Классический Неон</span>
+                  <span class="badge">Стандарт</span>
+                </button>
+                <button class="option-btn" id="theme-btn-newyear" onclick="setTheme('newyear')">
+                  <span>🎄 Новогодняя (гирлянда + снежинки)</span>
+                  <span class="badge">Зима</span>
+                </button>
+                <button class="option-btn" id="theme-btn-autumn" onclick="setTheme('autumn')">
+                  <span>🍂 Осенняя (осенние листья)</span>
+                  <span class="badge">Осень</span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+<script>
+  let videos = [];
+  let currentTab = 'watch';
+  let currentTheme = 'default';
+
+  // Generate Garland Bulbs
+  const garlandBar = document.getElementById('garland-bar');
+  for (let i = 0; i < 36; i++) {
+    const bulb = document.createElement('div');
+    bulb.className = 'bulb';
+    garlandBar.appendChild(bulb);
+  }
+
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+    document.getElementById('section-' + tab).classList.add('active');
+    const activeBtn = document.getElementById('tab-btn-' + tab);
+    if (activeBtn) activeBtn.classList.add('active');
+  }
+
+  function handleWatchTabClick() {
+    if (currentTab === 'watch') {
+      triggerImport();
+    } else {
+      switchTab('watch');
+    }
+  }
+
+  function triggerImport() {
+    document.getElementById('file-input').click();
+  }
+
+  function handleVideoImport(event) {
+    const files = Array.from(event.target.files);
+    if (!files.length) return;
+
+    files.forEach(file => {
+      const url = URL.createObjectURL(file);
+      videos.push({
+        id: Date.now() + Math.random(),
+        title: file.name.replace(/\.[^/.]+$/, ""),
+        url: url
+      });
+    });
+
+    switchTab('watch');
+    renderVideos();
+    playVideo(videos[videos.length - 1]);
+    event.target.value = '';
+  }
+
+  function playVideo(videoObj) {
+    const playerCard = document.getElementById('player-card');
+    const player = document.getElementById('main-player');
+    const titleEl = document.getElementById('current-video-title');
+
+    playerCard.classList.add('visible');
+    titleEl.textContent = videoObj.title;
+    player.src = videoObj.url;
+    player.play().catch(() => {});
+  }
+
+  function deleteVideo(id, e) {
+    e.stopPropagation();
+    const index = videos.findIndex(v => v.id === id);
+    if (index !== -1) {
+      URL.revokeObjectURL(videos[index].url);
+      videos.splice(index, 1);
+    }
+    if (videos.length === 0) {
+      const player = document.getElementById('main-player');
+      player.pause();
+      player.removeAttribute('src');
+      document.getElementById('player-card').classList.remove('visible');
+    }
+    renderVideos();
+  }
+
+  function clearAllVideos() {
+    videos.forEach(v => URL.revokeObjectURL(v.url));
+    videos = [];
+    const player = document.getElementById('main-player');
+    player.pause();
+    player.removeAttribute('src');
+    document.getElementById('player-card').classList.remove('visible');
+    renderVideos();
+  }
+
+  function renderVideos() {
+    const emptyHero = document.getElementById('empty-hero');
+    const libHeader = document.getElementById('library-header');
+    const grid = document.getElementById('video-grid');
+
+    if (videos.length === 0) {
+      emptyHero.style.display = 'flex';
+      libHeader.classList.remove('visible');
+      grid.innerHTML = '';
+      return;
+    }
+
+    emptyHero.style.display = 'none';
+    libHeader.classList.add('visible');
+    grid.innerHTML = '';
+
+    videos.forEach(video => {
+      const card = document.createElement('div');
+      card.className = 'video-card';
+      card.onclick = () => playVideo(video);
+      card.innerHTML = `
+        <div class="card-thumb">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="var(--neon-primary)">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+        </div>
+        <div class="card-body">
+          <div class="card-title">${escapeHtml(video.title)}</div>
+          <button class="delete-btn" onclick="deleteVideo(${video.id}, event)">Удалить</button>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  /* Device Mode Switcher */
+  function setDeviceMode(mode) {
+    document.body.classList.remove('mode-pc', 'mode-phone');
+    document.body.classList.add('mode-' + mode);
+
+    document.getElementById('mode-btn-pc').classList.toggle('selected', mode === 'pc');
+    document.getElementById('mode-btn-phone').classList.toggle('selected', mode === 'phone');
+  }
+
+  /* Theme Switcher & Weather Particle Engine */
+  const canvas = document.getElementById('weather-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let animFrameId = null;
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function setTheme(theme) {
+    currentTheme = theme;
+    document.body.classList.remove('theme-default', 'theme-newyear', 'theme-autumn');
+    document.body.classList.add('theme-' + theme);
+
+    ['default', 'newyear', 'autumn'].forEach(t => {
+      document.getElementById('theme-btn-' + t).classList.toggle('selected', t === theme);
+    });
+
+    initParticles();
+  }
+
+  function initParticles() {
+    if (animFrameId) {
+      cancelAnimationFrame(animFrameId);
+      animFrameId = null;
+    }
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles = [];
+
+    if (currentTheme === 'default') return;
+
+    const count = currentTheme === 'newyear' ? 75 : 42;
+    const leafColors = ['#ff7b00', '#ffaa00', '#e63946', '#d97706', '#f59e0b'];
+
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        size: currentTheme === 'newyear' ? (Math.random() * 3.5 + 1.5) : (Math.random() * 8 + 6),
+        speedY: currentTheme === 'newyear' ? (Math.random() * 1.4 + 0.6) : (Math.random() * 1.6 + 0.8),
+        speedX: (Math.random() - 0.5) * 1.2,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.04,
+        color: leafColors[Math.floor(Math.random() * leafColors.length)]
+      });
+    }
+
+    animateParticles();
+  }
+
+  function animateParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    particles.forEach(p => {
+      p.y += p.speedY;
+      p.x += p.speedX + Math.sin(p.angle) * 0.4;
+      p.angle += p.spin;
+
+      if (p.y > canvas.height + 20) {
+        p.y = -15;
+        p.x = Math.random() * canvas.width;
+      }
+      if (p.x > canvas.width + 20) p.x = -15;
+      if (p.x < -20) p.x = canvas.width + 15;
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+
+      if (currentTheme === 'newyear') {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(225, 246, 255, 0.85)';
+        ctx.shadowColor = '#00d4ff';
+        ctx.shadowBlur = 8;
+        ctx.fill();
+      } else if (currentTheme === 'autumn') {
+        ctx.rotate(p.angle);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    });
+
+    animFrameId = requestAnimationFrame(animateParticles);
+  }
+</script>
+</body>
+</html>
