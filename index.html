@@ -7,14 +7,14 @@
 <style>
   :root {
     --bg-main: #030712;
-    --bg-panel: rgba(10, 20, 45, 0.72);
-    --bg-card: rgba(13, 28, 62, 0.65);
+    --bg-panel: rgba(10, 20, 45, 0.78);
+    --bg-card: rgba(13, 28, 62, 0.68);
     --neon-primary: #00d4ff;
     --neon-secondary: #0066ff;
-    --neon-glow: 0 0 12px rgba(0, 212, 255, 0.65), 0 0 28px rgba(0, 102, 255, 0.45);
+    --neon-glow: 0 0 14px rgba(0, 212, 255, 0.65), 0 0 30px rgba(0, 102, 255, 0.45);
     --text-main: #e6f4ff;
     --text-muted: #7aa2d6;
-    --border-neon: rgba(0, 212, 255, 0.35);
+    --border-neon: rgba(0, 212, 255, 0.38);
   }
 
   * {
@@ -33,7 +33,6 @@
     transition: all 0.35s ease;
   }
 
-  /* Ambient Grid Background */
   body::before {
     content: "";
     position: fixed;
@@ -46,7 +45,6 @@
     z-index: 0;
   }
 
-  /* Effects Canvas (Snow / Autumn Leaves) */
   #weather-canvas {
     position: fixed;
     inset: 0;
@@ -118,7 +116,7 @@
     100% { opacity: 1; transform: scale(1.08); }
   }
 
-  /* Autumn Theme Accent Override */
+  /* Autumn Theme Accent */
   body.theme-autumn {
     --neon-primary: #ff9e2c;
     --neon-secondary: #ff5500;
@@ -126,7 +124,6 @@
     --border-neon: rgba(255, 158, 44, 0.45);
   }
 
-  /* App Container for PC vs Phone Simulation */
   .viewport-wrapper {
     position: relative;
     z-index: 10;
@@ -139,7 +136,7 @@
 
   .app-shell {
     width: 100%;
-    max-width: 1440px;
+    max-width: 1560px;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -148,15 +145,15 @@
 
   /* Phone Mode Simulation */
   body.mode-phone .viewport-wrapper {
-    padding: 28px 12px;
+    padding: 24px 12px;
   }
 
   body.mode-phone .app-shell {
-    max-width: 412px;
-    min-height: 820px;
+    max-width: 416px;
+    min-height: 830px;
     border: 3px solid var(--neon-primary);
     border-radius: 38px;
-    background: rgba(4, 10, 26, 0.94);
+    background: rgba(4, 10, 26, 0.95);
     box-shadow: 0 0 35px rgba(0, 212, 255, 0.35), inset 0 0 20px rgba(0, 212, 255, 0.15);
     overflow: hidden;
     position: relative;
@@ -164,29 +161,34 @@
 
   body.mode-phone .navbar {
     flex-wrap: wrap;
-    padding: 14px 16px;
+    padding: 14px 14px;
     gap: 10px;
   }
 
   body.mode-phone .nav-tabs {
     width: 100%;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
     gap: 6px;
   }
 
   body.mode-phone .nav-btn {
-    flex: 1;
     padding: 9px 8px;
     font-size: 13px;
     justify-content: center;
   }
 
   body.mode-phone .main-content {
-    padding: 16px;
+    padding: 14px;
   }
 
   body.mode-phone .video-grid {
     grid-template-columns: 1fr;
+  }
+
+  body.mode-phone .shorts-feed {
+    height: 620px;
+    max-width: 100%;
   }
 
   /* Top Navigation Bar */
@@ -243,17 +245,18 @@
   .nav-tabs {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
+    flex-wrap: wrap;
   }
 
   .nav-btn {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 10px 18px;
+    padding: 10px 16px;
     border-radius: 12px;
     border: 1px solid var(--border-neon);
-    background: rgba(8, 22, 52, 0.7);
+    background: rgba(8, 22, 52, 0.75);
     color: var(--text-main);
     font-size: 14px;
     font-weight: 600;
@@ -263,10 +266,15 @@
   }
 
   .nav-btn:hover, .nav-btn.active {
-    background: linear-gradient(135deg, rgba(0, 212, 255, 0.22), rgba(0, 102, 255, 0.28));
+    background: linear-gradient(135deg, rgba(0, 212, 255, 0.24), rgba(0, 102, 255, 0.3));
     border-color: var(--neon-primary);
     box-shadow: var(--neon-glow);
     transform: translateY(-1px);
+  }
+
+  .nav-btn.shorts-btn.active, .nav-btn.shorts-btn:hover {
+    border-color: #00f5d4;
+    background: linear-gradient(135deg, rgba(0, 245, 212, 0.22), rgba(0, 119, 255, 0.32));
   }
 
   .nav-btn.vk-btn {
@@ -282,7 +290,7 @@
   /* Main Area */
   .main-content {
     flex: 1;
-    padding: 28px 32px;
+    padding: 24px 32px;
     display: flex;
     flex-direction: column;
     gap: 24px;
@@ -338,7 +346,7 @@
 
   .empty-hero p {
     color: var(--text-muted);
-    max-width: 460px;
+    max-width: 480px;
     line-height: 1.5;
     font-size: 15px;
   }
@@ -358,19 +366,20 @@
 
   .primary-action-btn:hover {
     transform: scale(1.03);
-    box-shadow: 0 0 22px var(--neon-primary);
+    box-shadow: 0 0 24px var(--neon-primary);
   }
 
-  /* Player Box */
+  /* Enlarged Player Card */
   .player-card {
     display: none;
     flex-direction: column;
-    gap: 14px;
+    gap: 16px;
     background: var(--bg-panel);
     border: 1px solid var(--neon-primary);
-    border-radius: 22px;
+    border-radius: 24px;
     padding: 20px;
     box-shadow: var(--neon-glow);
+    width: 100%;
   }
 
   .player-card.visible {
@@ -378,19 +387,65 @@
   }
 
   .video-wrapper {
+    position: relative;
     width: 100%;
+    min-height: 460px;
+    max-height: 76vh;
     aspect-ratio: 16 / 9;
     background: #000;
-    border-radius: 16px;
+    border-radius: 18px;
     overflow: hidden;
-    border: 1px solid rgba(0, 212, 255, 0.3);
+    border: 1px solid rgba(0, 212, 255, 0.35);
   }
 
-  video {
+  body.mode-phone .video-wrapper {
+    min-height: 220px;
+  }
+
+  .video-wrapper video {
     width: 100%;
     height: 100%;
     object-fit: contain;
     background: #000;
+  }
+
+  /* Custom Neon Fullscreen Button */
+  .custom-fs-btn {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 20;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--neon-primary);
+    background: rgba(3, 12, 32, 0.78);
+    backdrop-filter: blur(10px);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: var(--neon-glow);
+    transition: all 0.25s ease;
+  }
+
+  .custom-fs-btn:hover {
+    background: linear-gradient(135deg, var(--neon-primary), var(--neon-secondary));
+    transform: scale(1.04);
+  }
+
+  /* Theater / Pseudo-fullscreen fallback */
+  .video-wrapper.pseudo-fullscreen {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+    z-index: 9999 !important;
+    border-radius: 0 !important;
+    border: none !important;
   }
 
   .player-meta {
@@ -398,12 +453,59 @@
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 14px;
+  }
+
+  .player-title-box {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
   }
 
   .player-title {
-    font-size: 19px;
+    font-size: 21px;
     font-weight: 700;
+  }
+
+  .player-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* Like Button & Counter */
+  .like-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 14px;
+    border: 1px solid var(--border-neon);
+    background: rgba(8, 22, 52, 0.85);
+    color: var(--text-main);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+
+  .like-btn:hover {
+    border-color: var(--neon-primary);
+    box-shadow: var(--neon-glow);
+    transform: translateY(-1px);
+  }
+
+  .like-btn.liked {
+    background: linear-gradient(135deg, rgba(0, 212, 255, 0.3), rgba(0, 102, 255, 0.45));
+    border-color: var(--neon-primary);
+    box-shadow: var(--neon-glow);
+    color: #fff;
+  }
+
+  .like-btn.liked svg {
+    fill: var(--neon-primary);
+    stroke: var(--neon-primary);
   }
 
   /* Video Library Grid */
@@ -411,6 +513,8 @@
     display: none;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
   }
 
   .library-header.visible {
@@ -419,7 +523,7 @@
 
   .video-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
     gap: 20px;
   }
 
@@ -447,6 +551,19 @@
     align-items: center;
     justify-content: center;
     position: relative;
+  }
+
+  .card-likes-badge {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    background: rgba(3, 10, 28, 0.8);
+    border: 1px solid var(--border-neon);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--neon-primary);
   }
 
   .card-body {
@@ -477,6 +594,146 @@
 
   .delete-btn:hover {
     background: rgba(255, 59, 92, 0.35);
+  }
+
+  /* SHORTS (TikTok Style Vertical Feed) */
+  .shorts-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .shorts-container-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+  }
+
+  .shorts-feed {
+    width: 100%;
+    max-width: 430px;
+    height: 74vh;
+    min-height: 540px;
+    overflow-y: scroll;
+    scroll-snap-type: y mandatory;
+    border-radius: 26px;
+    border: 2px solid var(--neon-primary);
+    box-shadow: var(--neon-glow);
+    background: #020611;
+    scrollbar-width: none;
+  }
+
+  .shorts-feed::-webkit-scrollbar {
+    display: none;
+  }
+
+  .short-slide {
+    width: 100%;
+    height: 100%;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    position: relative;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .short-slide video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .short-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(2, 6, 18, 0.88) 0%, transparent 42%, rgba(2, 6, 18, 0.35) 100%);
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 18px;
+  }
+
+  .short-top-badge {
+    align-self: flex-start;
+    background: rgba(0, 212, 255, 0.2);
+    border: 1px solid var(--neon-primary);
+    backdrop-filter: blur(8px);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--neon-primary);
+  }
+
+  .short-bottom-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    pointer-events: auto;
+  }
+
+  .short-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .short-title {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+    word-break: break-word;
+  }
+
+  .short-hint {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .short-side-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .short-action-circle {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 1px solid var(--neon-primary);
+    background: rgba(5, 16, 42, 0.78);
+    backdrop-filter: blur(10px);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: var(--neon-glow);
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+
+  .short-action-circle:hover {
+    transform: scale(1.08);
+  }
+
+  .short-action-circle.liked {
+    background: linear-gradient(135deg, var(--neon-primary), var(--neon-secondary));
+  }
+
+  .short-action-count {
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 2px;
   }
 
   /* Settings Tab */
@@ -550,7 +807,7 @@
     color: var(--neon-primary);
   }
 
-  #file-input {
+  .hidden-input {
     display: none;
   }
 </style>
@@ -581,6 +838,9 @@
           <button class="nav-btn active" id="tab-btn-watch" onclick="handleWatchTabClick()">
             <span>▶</span> Смотреть
           </button>
+          <button class="nav-btn shorts-btn" id="tab-btn-shorts" onclick="switchTab('shorts')">
+            <span>⚡</span> SHORTS
+          </button>
           <a class="nav-btn vk-btn" href="https://vk.com" target="_blank" rel="noopener noreferrer">
             <span>VK</span> ВК Видео
           </a>
@@ -590,7 +850,8 @@
         </nav>
       </header>
 
-      <input type="file" id="file-input" accept="video/*" multiple onchange="handleVideoImport(event)">
+      <input type="file" id="file-input" class="hidden-input" accept="video/*" multiple onchange="handleVideoImport(event)">
+      <input type="file" id="shorts-input" class="hidden-input" accept="video/*" multiple onchange="handleShortsImport(event)">
 
       <!-- Main Content -->
       <main class="main-content">
@@ -598,14 +859,33 @@
         <!-- WATCH SECTION -->
         <section class="tab-section active" id="section-watch">
 
-          <!-- Active Video Player -->
+          <!-- Enlarged Active Video Player -->
           <div class="player-card" id="player-card">
-            <div class="video-wrapper">
+            <div class="video-wrapper" id="video-wrapper">
+              <button class="custom-fs-btn" id="custom-fs-btn" onclick="toggleCustomFullscreen()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+                </svg>
+                <span id="fs-btn-text">На весь экран</span>
+              </button>
               <video id="main-player" controls playsinline></video>
             </div>
+
             <div class="player-meta">
-              <div class="player-title" id="current-video-title">Название видео</div>
-              <button class="nav-btn" onclick="triggerImport()">+ Импорт ещё видео</button>
+              <div class="player-title-box">
+                <div class="player-title" id="current-video-title">Название видео</div>
+              </div>
+
+              <div class="player-actions">
+                <button class="like-btn" id="main-like-btn" onclick="toggleCurrentVideoLike()">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/>
+                  </svg>
+                  <span>Нравится</span>
+                  <span id="main-like-count">0</span>
+                </button>
+                <button class="nav-btn" onclick="triggerImport()">+ Импорт ещё видео</button>
+              </div>
             </div>
           </div>
 
@@ -619,7 +899,7 @@
               </svg>
             </div>
             <h2>Ваша лента BlueTube пуста</h2>
-            <p>Нажмите на кнопку ниже или на вкладку «Смотреть», чтобы импортировать видеофайл с устройства и начать просмотр в неоновом плеере.</p>
+            <p>Нажмите на кнопку ниже или на вкладку «Смотреть», чтобы импортировать видео с устройства и смотреть его в увеличенном плеере.</p>
             <button class="primary-action-btn" onclick="triggerImport()">Импортировать видео</button>
           </div>
 
@@ -630,6 +910,34 @@
           </div>
           <div class="video-grid" id="video-grid"></div>
 
+        </section>
+
+        <!-- SHORTS SECTION -->
+        <section class="tab-section" id="section-shorts">
+          <div class="shorts-topbar">
+            <div>
+              <h2 style="font-size: 22px; color: var(--neon-primary);">⚡ BlueTube SHORTS</h2>
+              <p style="font-size: 13px; color: var(--text-muted);">Листайте ленту вниз как в TikTok и ставьте лайки роликам</p>
+            </div>
+            <button class="primary-action-btn" onclick="triggerShortsImport()">+ Загрузить Shorts</button>
+          </div>
+
+          <!-- Empty Shorts State -->
+          <div class="empty-hero" id="shorts-empty-hero">
+            <div class="hero-orb">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--neon-primary);">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+            </div>
+            <h2>В SHORTS пока нет коротких видео</h2>
+            <p>Загрузите одно или сразу несколько вертикальных видео — их можно будет листать свайпом или колёсиком мыши вниз.</p>
+            <button class="primary-action-btn" onclick="triggerShortsImport()">Загрузить короткое видео</button>
+          </div>
+
+          <!-- Vertical TikTok-like Feed -->
+          <div class="shorts-container-wrap" id="shorts-container-wrap" style="display: none;">
+            <div class="shorts-feed" id="shorts-feed"></div>
+          </div>
         </section>
 
         <!-- SETTINGS SECTION -->
@@ -681,8 +989,51 @@
 
 <script>
   let videos = [];
+  let shorts = [];
+  let currentVideoId = null;
   let currentTab = 'watch';
   let currentTheme = 'default';
+
+  // Persistent Likes Storage (keyed by video file signature: name + size)
+  let likesDatabase = {};
+  let userLikedSet = new Set();
+
+  try {
+    const savedCounts = localStorage.getItem('bluetube_likes_counts');
+    const savedUserLikes = localStorage.getItem('bluetube_user_liked');
+    if (savedCounts) likesDatabase = JSON.parse(savedCounts);
+    if (savedUserLikes) userLikedSet = new Set(JSON.parse(savedUserLikes));
+  } catch (e) {}
+
+  function saveLikesState() {
+    try {
+      localStorage.setItem('bluetube_likes_counts', JSON.stringify(likesDatabase));
+      localStorage.setItem('bluetube_user_liked', JSON.stringify(Array.from(userLikedSet)));
+    } catch (e) {}
+  }
+
+  function getFileKey(file) {
+    return file.name + '_' + file.size;
+  }
+
+  function getLikeCount(key) {
+    return likesDatabase[key] || 0;
+  }
+
+  function isLikedByUser(key) {
+    return userLikedSet.has(key);
+  }
+
+  function toggleLikeByKey(key) {
+    if (userLikedSet.has(key)) {
+      userLikedSet.delete(key);
+      likesDatabase[key] = Math.max(0, (likesDatabase[key] || 1) - 1);
+    } else {
+      userLikedSet.add(key);
+      likesDatabase[key] = (likesDatabase[key] || 0) + 1;
+    }
+    saveLikesState();
+  }
 
   // Generate Garland Bulbs
   const garlandBar = document.getElementById('garland-bar');
@@ -700,6 +1051,16 @@
     document.getElementById('section-' + tab).classList.add('active');
     const activeBtn = document.getElementById('tab-btn-' + tab);
     if (activeBtn) activeBtn.classList.add('active');
+
+    // Pause main player if leaving watch, or pause shorts if leaving shorts
+    if (tab !== 'watch') {
+      document.getElementById('main-player').pause();
+    }
+    if (tab !== 'shorts') {
+      document.querySelectorAll('.short-slide video').forEach(v => v.pause());
+    } else {
+      playVisibleShort();
+    }
   }
 
   function handleWatchTabClick() {
@@ -714,14 +1075,21 @@
     document.getElementById('file-input').click();
   }
 
+  function triggerShortsImport() {
+    document.getElementById('shorts-input').click();
+  }
+
+  /* REGULAR VIDEOS LOGIC */
   function handleVideoImport(event) {
     const files = Array.from(event.target.files);
     if (!files.length) return;
 
     files.forEach(file => {
       const url = URL.createObjectURL(file);
+      const key = getFileKey(file);
       videos.push({
         id: Date.now() + Math.random(),
+        key: key,
         title: file.name.replace(/\.[^/.]+$/, ""),
         url: url
       });
@@ -734,6 +1102,7 @@
   }
 
   function playVideo(videoObj) {
+    currentVideoId = videoObj.id;
     const playerCard = document.getElementById('player-card');
     const player = document.getElementById('main-player');
     const titleEl = document.getElementById('current-video-title');
@@ -742,7 +1111,61 @@
     titleEl.textContent = videoObj.title;
     player.src = videoObj.url;
     player.play().catch(() => {});
+    updateMainLikeUI();
   }
+
+  function updateMainLikeUI() {
+    const videoObj = videos.find(v => v.id === currentVideoId);
+    if (!videoObj) return;
+    const btn = document.getElementById('main-like-btn');
+    const countEl = document.getElementById('main-like-count');
+    const liked = isLikedByUser(videoObj.key);
+    btn.classList.toggle('liked', liked);
+    countEl.textContent = getLikeCount(videoObj.key);
+  }
+
+  function toggleCurrentVideoLike() {
+    const videoObj = videos.find(v => v.id === currentVideoId);
+    if (!videoObj) return;
+    toggleLikeByKey(videoObj.key);
+    updateMainLikeUI();
+    renderVideos();
+  }
+
+  /* Custom Fullscreen Button */
+  function toggleCustomFullscreen() {
+    const wrapper = document.getElementById('video-wrapper');
+    const fsText = document.getElementById('fs-btn-text');
+
+    if (!document.fullscreenElement && !wrapper.classList.contains('pseudo-fullscreen')) {
+      if (wrapper.requestFullscreen) {
+        wrapper.requestFullscreen().catch(() => {
+          wrapper.classList.add('pseudo-fullscreen');
+          fsText.textContent = 'Свернуть';
+        });
+      } else {
+        wrapper.classList.add('pseudo-fullscreen');
+        fsText.textContent = 'Свернуть';
+      }
+    } else {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+      wrapper.classList.remove('pseudo-fullscreen');
+      fsText.textContent = 'На весь экран';
+    }
+  }
+
+  document.addEventListener('fullscreenchange', () => {
+    const wrapper = document.getElementById('video-wrapper');
+    const fsText = document.getElementById('fs-btn-text');
+    if (document.fullscreenElement) {
+      fsText.textContent = 'Свернуть';
+    } else {
+      wrapper.classList.remove('pseudo-fullscreen');
+      fsText.textContent = 'На весь экран';
+    }
+  });
 
   function deleteVideo(id, e) {
     e.stopPropagation();
@@ -752,10 +1175,13 @@
       videos.splice(index, 1);
     }
     if (videos.length === 0) {
+      currentVideoId = null;
       const player = document.getElementById('main-player');
       player.pause();
       player.removeAttribute('src');
       document.getElementById('player-card').classList.remove('visible');
+    } else if (currentVideoId === id) {
+      playVideo(videos[0]);
     }
     renderVideos();
   }
@@ -763,6 +1189,7 @@
   function clearAllVideos() {
     videos.forEach(v => URL.revokeObjectURL(v.url));
     videos = [];
+    currentVideoId = null;
     const player = document.getElementById('main-player');
     player.pause();
     player.removeAttribute('src');
@@ -787,14 +1214,16 @@
     grid.innerHTML = '';
 
     videos.forEach(video => {
+      const likes = getLikeCount(video.key);
       const card = document.createElement('div');
       card.className = 'video-card';
       card.onclick = () => playVideo(video);
       card.innerHTML = `
         <div class="card-thumb">
-          <svg width="42" height="42" viewBox="0 0 24 24" fill="var(--neon-primary)">
+          <svg width="46" height="46" viewBox="0 0 24 24" fill="var(--neon-primary)">
             <path d="M8 5v14l11-7z"/>
           </svg>
+          <span class="card-likes-badge">👍 ${likes}</span>
         </div>
         <div class="card-body">
           <div class="card-title">${escapeHtml(video.title)}</div>
@@ -805,10 +1234,143 @@
     });
   }
 
+  /* SHORTS LOGIC (TikTok-like Vertical Scroll) */
+  function handleShortsImport(event) {
+    const files = Array.from(event.target.files);
+    if (!files.length) return;
+
+    files.forEach(file => {
+      const url = URL.createObjectURL(file);
+      const key = getFileKey(file);
+      shorts.push({
+        id: Date.now() + Math.random(),
+        key: key,
+        title: file.name.replace(/\.[^/.]+$/, ""),
+        url: url
+      });
+    });
+
+    renderShorts();
+    event.target.value = '';
+  }
+
+  function renderShorts() {
+    const emptyHero = document.getElementById('shorts-empty-hero');
+    const wrap = document.getElementById('shorts-container-wrap');
+    const feed = document.getElementById('shorts-feed');
+
+    if (shorts.length === 0) {
+      emptyHero.style.display = 'flex';
+      wrap.style.display = 'none';
+      feed.innerHTML = '';
+      return;
+    }
+
+    emptyHero.style.display = 'none';
+    wrap.style.display = 'flex';
+    feed.innerHTML = '';
+
+    shorts.forEach((item, idx) => {
+      const liked = isLikedByUser(item.key);
+      const count = getLikeCount(item.key);
+
+      const slide = document.createElement('div');
+      slide.className = 'short-slide';
+      slide.innerHTML = `
+        <video src="${item.url}" loop playsinline onclick="toggleShortPlay(this)"></video>
+        <div class="short-overlay">
+          <div class="short-top-badge">⚡ SHORTS #${idx + 1}</div>
+          <div class="short-bottom-bar">
+            <div class="short-info">
+              <div class="short-title">${escapeHtml(item.title)}</div>
+              <div class="short-hint">Листайте вниз для следующего видео ↓</div>
+            </div>
+            <div class="short-side-actions">
+              <button class="short-action-circle ${liked ? 'liked' : ''}" onclick="toggleShortLike('${escapeAttr(item.key)}', this)">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="${liked ? '#fff' : 'none'}" stroke="currentColor" stroke-width="2.2">
+                  <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/>
+                </svg>
+                <span class="short-action-count">${count}</span>
+              </button>
+              <button class="short-action-circle" onclick="deleteShort(${item.id})" title="Удалить">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6b86" stroke-width="2.2">
+                  <polyline points="3 6 5 6 21 6"/>
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      feed.appendChild(slide);
+    });
+
+    setupShortsObserver();
+  }
+
+  function toggleShortPlay(videoEl) {
+    if (videoEl.paused) {
+      videoEl.play().catch(() => {});
+    } else {
+      videoEl.pause();
+    }
+  }
+
+  function toggleShortLike(key, btnEl) {
+    toggleLikeByKey(key);
+    const liked = isLikedByUser(key);
+    const count = getLikeCount(key);
+    btnEl.classList.toggle('liked', liked);
+    const svg = btnEl.querySelector('svg');
+    if (svg) svg.setAttribute('fill', liked ? '#fff' : 'none');
+    const countSpan = btnEl.querySelector('.short-action-count');
+    if (countSpan) countSpan.textContent = count;
+  }
+
+  function deleteShort(id) {
+    const idx = shorts.findIndex(s => s.id === id);
+    if (idx !== -1) {
+      URL.revokeObjectURL(shorts[idx].url);
+      shorts.splice(idx, 1);
+    }
+    renderShorts();
+  }
+
+  let shortsObserver = null;
+  function setupShortsObserver() {
+    if (shortsObserver) shortsObserver.disconnect();
+    const feed = document.getElementById('shorts-feed');
+    const slides = feed.querySelectorAll('.short-slide');
+
+    shortsObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        const vid = entry.target.querySelector('video');
+        if (!vid) return;
+        if (entry.isIntersecting && currentTab === 'shorts') {
+          vid.play().catch(() => {});
+        } else {
+          vid.pause();
+        }
+      });
+    }, { root: feed, threshold: 0.65 });
+
+    slides.forEach(s => shortsObserver.observe(s));
+  }
+
+  function playVisibleShort() {
+    const feed = document.getElementById('shorts-feed');
+    const firstVid = feed.querySelector('.short-slide video');
+    if (firstVid) firstVid.play().catch(() => {});
+  }
+
   function escapeHtml(str) {
     const div = document.createElement('div');
     div.textContent = str;
     return div.innerHTML;
+  }
+
+  function escapeAttr(str) {
+    return str.replace(/'/g, "\'").replace(/"/g, '&quot;');
   }
 
   /* Device Mode Switcher */
